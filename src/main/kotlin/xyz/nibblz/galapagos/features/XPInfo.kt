@@ -81,9 +81,8 @@ object XPInfo : Feature {
             StarLevelGame.BATTLE_BOX,
             BattleBoxArena,
             BattleBoxArenaHistory::class
-        )
-        ,
-        SKY_BATTLE_QUADS(listOf("sky_battle", "team"),
+        ),
+        SKY_BATTLE_QUADS(listOf("sky_battle", "quad"),
             "sky_battle",
             "island_interface/game/sky_battle/icon",
             "Sky Battle",
@@ -303,7 +302,6 @@ object XPInfo : Feature {
 
         if (packet.server == "lobby") {
             XPSource.entries.forEach { if (packet.types.contains(it.lobbyServerType)) currentGames.add(it) }
-            currentStarLevelGame = StarLevelGame.entries.find { packet.types.contains(it.name.lowercase()) }
         } else {
             XPSource.entries.forEach {
                 if (it.serverTypes.all { type ->
@@ -313,6 +311,8 @@ object XPInfo : Feature {
 
             projectedXP = 0
         }
+
+        currentStarLevelGame = StarLevelGame.entries.find { packet.types.contains(it.name.lowercase()) }
 
         if (
             ((packet.server == "lobby" || packet.server == "fishing") && Config.values::xpInfoWindow.get() == Config.XPInfoDisplay.ENABLED_GAMES)
