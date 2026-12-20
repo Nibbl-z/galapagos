@@ -147,7 +147,10 @@ object BattleBoxArena : Handler {
             Galapagos.logger.info("${it.string} - $drawGlyph / $winLossGlyph ${rounds.size}")
             if (rounds.size == roundsPlayed) return@forEach
             when {
-                drawGlyph.any { glyph -> it.string.contains(glyph) } -> rounds.add(BattleBoxRound.DRAW)
+                drawGlyph.any { glyph -> it.string.contains(glyph) } -> {
+                    if (rounds.size == roundsPlayed - 1) return@forEach
+                    rounds.add(BattleBoxRound.DRAW)
+                }
                 winLossGlyph.any { glyph -> it.string.contains(glyph) } -> {
                     val color = it.style.color?.value ?: return@forEach
                     rounds.add(if (color == teamColor) BattleBoxRound.WIN else BattleBoxRound.LOSS)

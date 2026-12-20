@@ -222,15 +222,15 @@ class BattleBoxArenaHistory : BaseHistory() {
             kdr
         }
 
-        if (!mapsByWinRate.isEmpty()) {
+        if (mapsByWinRate.isNotEmpty()) {
             overview.child(
                 Label(
                     Component.literal("Best Map (By WLR): ")
                         .append(Component.literal(mapsByWinRate.last()).withStyle(Style.EMPTY.withBold(true)))
                         .append(Component.literal(" - "))
                         .append(Component.literal(
-                            "${Galapagos.decimalFormat.format(mapWinRates[mapsByWinRate.last()]!! * 100.0)}%")
-                            .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()]!!))
+                            "${Galapagos.decimalFormat.format((mapWinRates[mapsByWinRate.last()] ?: 0.0) * 100.0)}%")
+                            .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()] ?: 0.0))
                         )
                 ).shadow(true)
             )
@@ -240,18 +240,18 @@ class BattleBoxArenaHistory : BaseHistory() {
                     Component.literal("Best Map (By KDR): ")
                         .append(Component.literal(mapsByKDR.last()).withStyle(Style.EMPTY.withBold(true)))
                         .append(Component.literal(" - "))
-                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()]!!)}"))
+                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()] ?: 0.0)}"))
                 ).shadow(true)
             )
 
-            if (!kills.isEmpty()) {
+            if (kills.isNotEmpty()) {
                 overview.child(
                     createCauseGraph(kills, "Kills: ")
                         .margins(Insets.top(5))
                 )
             }
 
-            if (!deaths.isEmpty()) {
+            if (deaths.isNotEmpty()) {
                 overview.child(
                     createCauseGraph(deaths, "Deaths: ")
                         .margins(Insets.top(3))

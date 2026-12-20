@@ -253,8 +253,8 @@ class BattleBoxHistory : BaseHistory() {
                         .append(Component.literal(mapsByWinRate.last()).withStyle(Style.EMPTY.withBold(true)))
                         .append(Component.literal(" - "))
                         .append(Component.literal(
-                            "${Galapagos.decimalFormat.format(mapWinRates[mapsByWinRate.last()]!! * 100.0)}%")
-                            .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()]!!))
+                            "${Galapagos.decimalFormat.format((mapWinRates[mapsByWinRate.last()] ?: 0.0) * 100.0)}%")
+                            .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()] ?: 0.0))
                         )
                 ).shadow(true)
             )
@@ -264,7 +264,7 @@ class BattleBoxHistory : BaseHistory() {
                     Component.literal("Best Map (By KDR): ")
                         .append(Component.literal(mapsByKDR.last()).withStyle(Style.EMPTY.withBold(true)))
                         .append(Component.literal(" - "))
-                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()]!!)}"))
+                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()] ?: 0.0)}"))
                 ).shadow(true)
             )
         }

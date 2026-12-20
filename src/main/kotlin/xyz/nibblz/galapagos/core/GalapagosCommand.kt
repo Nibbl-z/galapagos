@@ -115,7 +115,10 @@ object GalapagosCommand : CoreFeature {
 
                 literal("dumpGameState") {
                     executes {
-                        Galapagos.logger.info("${(GameStateHandler.currentState as GameStateHandler.GameState.HoleInTheWall).players}")
+                        Galapagos.logger.info("${(GameStateHandler.currentState as GameStateHandler.GameState.BattleBoxArena).rounds}")
+                        Galapagos.logger.info("${(GameStateHandler.currentState as GameStateHandler.GameState.BattleBoxArena).roundStats}")
+                        Galapagos.logger.info("${(GameStateHandler.currentState as GameStateHandler.GameState.BattleBoxArena).players}")
+                        Galapagos.logger.info("${(GameStateHandler.currentState as GameStateHandler.GameState.BattleBoxArena).kits}")
                     }
                 }
 

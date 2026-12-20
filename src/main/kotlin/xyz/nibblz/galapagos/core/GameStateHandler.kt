@@ -74,7 +74,6 @@ object GameStateHandler : CoreFeature {
 
         @Serializable
         class BattleBoxArena(override var players: List<BattleBoxPlayerState>) : GameState<BattleBoxPlayerState>() {
-            var playerStates: HashMap<String, BattleBoxPlayerState> = hashMapOf()
             var map: String = "Unknown"
             var kits: MutableList<BattleBoxArenaKitChoice> = mutableListOf()
             var rounds: MutableList<BattleBoxRound> = mutableListOf()
@@ -84,7 +83,8 @@ object GameStateHandler : CoreFeature {
             var rankPoints: Int = 0
 
             override fun projectedXP(): Int {
-                val eliminations = (playerStates[Minecraft.getInstance().user.name]?.kills ?: 0) + (playerStates[Minecraft.getInstance().user.name]?.assists ?: 0)
+                val player = players.firstOrNull { it.username == Minecraft.getInstance().user.name } ?: return 0
+                val eliminations = player.kills + player.assists
                 val roundsWon = rounds.sumOf { if (it == BattleBoxRound.WIN) 1 else 0 }
                 val roundsPlayed = rounds.size
 
@@ -157,6 +157,19 @@ object GameStateHandler : CoreFeature {
 
             fun kills() = players.find { it.username == Minecraft.getInstance().user.name }?.kills ?: 0
             fun getPlacement() = players.find { it.username == Minecraft.getInstance().user.name }?.placement ?: 8
+        }
+
+        @Serializable
+        class SkyBattleQuads(override var players: List<BasicPlayerState> = listOf()) : GameState<BasicPlayerState>() {
+            var map: String = "Unknown"
+            var timeSurvived: Int = 0
+            var deathCause: DeathCause = DeathCause.UNKNOWN
+            var killCauses: MutableList<DeathCause> = mutableListOf()
+            var assists: Int = 0
+
+            override fun projectedXP(): Int {
+                return 42
+            }
         }
 
         fun getScore(): Int {
