@@ -3,6 +3,8 @@ package xyz.nibblz.galapagos.features
 import com.noxcrew.noxesium.core.mcc.ClientboundMccServerPacket
 import com.noxcrew.noxesium.core.mcc.ClientboundMccStatisticPacket
 import com.noxcrew.sheeplib.DialogContainer
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
@@ -45,10 +47,13 @@ import xyz.nibblz.galapagos.util.Vector2
 import xyz.nibblz.galapagos.util.findLore
 import xyz.nibblz.galapagos.util.onIsland
 import xyz.nibblz.galapagos.util.playMcciSound
+import java.util.EnumMap
+import kotlin.collections.get
 import kotlin.math.roundToInt
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 object XPInfo : Feature {
     override val id: String = "xp_info"
@@ -144,6 +149,14 @@ object XPInfo : Feature {
             "island_interface/fishing/perk_icon/speedy_rod",
             "Fishing",
             null
+        ),
+        PLOBBY(
+            listOf("session"),
+            "session",
+            "island_interface/social/session/icon",
+            "Private Lobby",
+            null,
+            Plobby
         );
 
         val xpStatistic = "${name.lowercase()}_xp_earned"
@@ -174,6 +187,10 @@ object XPInfo : Feature {
     var inLobby: Boolean = true
     var dailyMeter: Claimable = Claimable(0, 7, 0, 500)
     var weeklyVault: Claimable = Claimable(0, 20, 0, 500)
+
+    val todayXP = XPSource.entries.associateWithTo(EnumMap(XPSource::class.java)) { 0 }
+    val todayXPEntries = XPSource.entries.associateWithTo(EnumMap(XPSource::class.java)) { 0 }
+    var totalXPToday = 0
 
     var openedGame: XPSource? = null
 
@@ -220,6 +237,26 @@ object XPInfo : Feature {
     }
 
     fun refreshDialog() {
+        todayXP.replaceAll { _, _ -> 0 }
+        todayXPEntries.replaceAll { _, _ -> 0 }
+
+        val today = if (Config.values::startDayAtQuestRefresh.get())
+            Instant.fromEpochSeconds(Clock.System.now().epochSeconds - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
+        else Instant.fromEpochSeconds(Clock.System.now().epochSeconds).toLocalDateTime(TimeZone.currentSystemDefault())
+
+        Galapagos.save.xpGains.forEach {
+            val date = if (Config.values::startDayAtQuestRefresh.get())
+                Instant.fromEpochSeconds(it.timestamp - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
+            else Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
+
+            if (date.day != today.day || date.month != today.month || date.year != today.year) return@forEach
+
+            todayXP[it.source] = todayXP[it.source]!! + it.amount
+            todayXPEntries[it.source] = todayXPEntries[it.source]!! + 1
+        }
+
+        totalXPToday = todayXP.entries.sumOf { it.value }
+
         if (!shouldDisplay(Config.values::xpInfoWindow.get()) || !enabled) {
             dialog?.close()
             return
@@ -247,11 +284,14 @@ object XPInfo : Feature {
     }
 
     fun handleXPStatistic(packet: ClientboundMccStatisticPacket) {
-        val source = XPSource.entries.find { packet.statistic == it.xpStatistic }
+
+        val source = if (currentGames.contains(XPSource.PLOBBY)) {
+            if (packet.statistic == "total_xp_earned") XPSource.PLOBBY else null
+        } else XPSource.entries.find { packet.statistic == it.xpStatistic }
         if (source == null) return
 
         // fishing xp stat returns the boosted amount, games don't, soo...
-        val amount = if (source == XPSource.FISHING) packet.value else (packet.value.toDouble() * getXPBoost()).roundToInt()
+        val amount = if (source == XPSource.FISHING || source == XPSource.PLOBBY) packet.value else (packet.value.toDouble() * getXPBoost()).roundToInt()
 
         val gain = XPGain(amount = amount, source = source, timestamp = Clock.System.now().epochSeconds)
         Galapagos.save.xpGains.add(gain)
@@ -301,19 +341,23 @@ object XPInfo : Feature {
 
         inLobby = packet.server == "lobby" || packet.server == "fishing"
 
-        if (packet.server == "lobby") {
-            XPSource.entries.forEach { if (packet.types.contains(it.lobbyServerType)) currentGames.add(it) }
+        if (packet.types.contains("session")) {
+            currentGames.add(XPSource.PLOBBY)
         } else {
-            XPSource.entries.forEach {
-                if (it.serverTypes.all { type ->
-                    if (type.startsWith("!")) !packet.types.contains(type.removePrefix("!")) else packet.types.contains(type)
-                }) currentGames.add(it)
+            if (packet.server == "lobby") {
+                XPSource.entries.forEach { if (packet.types.contains(it.lobbyServerType)) currentGames.add(it) }
+            } else {
+                XPSource.entries.forEach {
+                    if (it.serverTypes.all { type ->
+                        if (type.startsWith("!")) !packet.types.contains(type.removePrefix("!")) else packet.types.contains(type)
+                    }) currentGames.add(it)
+                }
+
+                projectedXP = 0
             }
 
-            projectedXP = 0
+            currentStarLevelGame = StarLevelGame.entries.find { packet.types.contains(it.name.lowercase()) }
         }
-
-        currentStarLevelGame = StarLevelGame.entries.find { packet.types.contains(it.name.lowercase()) }
 
         if (
             ((packet.server == "lobby" || packet.server == "fishing") && Config.values::xpInfoWindow.get() == Config.XPInfoDisplay.ENABLED_GAMES)
@@ -416,16 +460,16 @@ object XPInfo : Feature {
         if (Config.values::xpInfoNavigatorTodayXP.get()) {
             components.add(index,
                 Component.literal("Today's XP: ").withColor(TextColor.AQUA.value)
-                    .append(Component.literal("%,d".format(dialog?.todayXP[game])).withColor(0xFFFFFF))
+                    .append(Component.literal("%,d".format(todayXP[game])).withColor(0xFFFFFF))
             )
             index++
         }
 
         if (game != XPSource.PW_SOLO && game != XPSource.FISHING) { // doesn't make sense to have this line for these games
-            if (dialog?.todayXPEntries[game]!! != 0 && Config.values::xpInfoNavigatorTodayAverageXP.get()) {
+            if (todayXPEntries[game]!! != 0 && Config.values::xpInfoNavigatorTodayAverageXP.get()) {
                 components.add(index,
                     Component.literal("Average XP/Game: ").withColor(TextColor.AQUA.value)
-                        .append(Component.literal("%,d".format(dialog?.todayXP[game]!! / dialog?.todayXPEntries[game]!!)).withColor(0xFFFFFF))
+                        .append(Component.literal("%,d".format(todayXP[game]!! / todayXPEntries[game]!!)).withColor(0xFFFFFF))
                         .append(Component.literal(" (Today)").withColor(TextColor.GRAY.value))
                 )
                 index++
@@ -516,6 +560,7 @@ object XPInfo : Feature {
             if (!enabled) return@element
             if (!onIsland()) return@element
             if (GameStateHandler.currentState == null) return@element
+            if (GameStateHandler.currentState is GameStateHandler.GameState.Plobby) return@element
             if (GameStateHandler.currentState is GameStateHandler.GameState.ParkourWarriorSurvivor) return@element // temporary hardcoding bc the xp tracking here is broken and ill fix this stuff later
             val font = FontDescription.Resource(Identifier.fromNamespaceAndPath("mcc", "hud"))
 

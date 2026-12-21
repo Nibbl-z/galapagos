@@ -188,6 +188,30 @@ object GameStateHandler : CoreFeature {
             }
         }
 
+        @Serializable
+        class Plobby(override var players: List<BasicPlayerState> = listOf()) : GameState<BasicPlayerState>() {
+            var timeStarted: Long = Clock.System.now().epochSeconds
+            var playerCount: Int = 0
+            var spectating: Boolean = false
+
+            override fun projectedXP(): Int {
+                // i thought this would be easy but id have to keep track of being alive in like everything i think :sob:
+                // keeping this here just in case tho
+//                if (spectating) return 0
+//                if (playerCount < 4) return 0
+//
+//                val todayPlobbyXP = XPInfo.todayXP[XPInfo.XPSource.PLOBBY] ?: 0
+//                if (todayPlobbyXP >= 5000) return 0
+//
+//                val seconds = (Clock.System.now().epochSeconds - timeStarted).toInt()
+//                val xp = (35.0 * (seconds / 60.0)).toInt() / if (playerCount < 8) 2 else 1
+//                val remainingXP = max(5000 - todayPlobbyXP, 0)
+//
+//                return min(remainingXP, xp)
+                return 0
+            }
+        }
+
         fun getScore(): Int {
             return players.find { it.username == Minecraft.getInstance().user.name }?.score ?: -1
         }
@@ -298,6 +322,7 @@ object GameStateHandler : CoreFeature {
         currentState = null
 
         currentGame = if (packet.server != "game") null
+        else if (packet.types.contains("session")) XPInfo.XPSource.PLOBBY
         else XPInfo.XPSource.entries.firstOrNull {
             it.serverTypes.all { type ->
                 if (type.startsWith("!")) !packet.types.contains(type.removePrefix("!")) else packet.types.contains(type)
@@ -313,8 +338,11 @@ object GameStateHandler : CoreFeature {
             XPInfo.XPSource.SKY_BATTLE_SOLOS -> GameState.SkyBattleSolo(listOf())
             XPInfo.XPSource.SKY_BATTLE_QUADS -> GameState.SkyBattleQuads(listOf())
             XPInfo.XPSource.PW_SURVIVAL -> GameState.ParkourWarriorSurvivor(listOf())
+            XPInfo.XPSource.PLOBBY -> GameState.Plobby(listOf())
             else -> return
         }
+
+        Galapagos.logger.info("just started a $currentState state")
 
         currentState!!.timestamp = Clock.System.now().epochSeconds
         currentGame?.stateHandler?.init()
@@ -339,6 +367,7 @@ object GameStateHandler : CoreFeature {
     }
 
     fun systemChat(packet: ClientboundSystemChatPacket) {
+        //Plobby.handleSystemChatPacket(packet) // always update this one, the messages can be sent outside of games!!!
         try {
             currentGame?.stateHandler?.handleSystemChatPacket(packet)
         } catch (e: Exception) {

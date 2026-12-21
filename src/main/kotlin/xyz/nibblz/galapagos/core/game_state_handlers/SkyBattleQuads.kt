@@ -69,8 +69,6 @@ object SkyBattleQuads : Handler {
         // lowk, im not even gonna bother tracking all the players in your game, you can't even see their scores/kills/anything with the ui
         // plus... the 16 player skb? i dont wanna account for that for data you dont even need to track anyway
 
-
-
         if (dead) return
 
         val tabListFooter = (Minecraft.getInstance().gui.hud.tabList as PlayerTabOverlayAccessor).`galapagos$getFooter`()?.string ?: return

@@ -6,8 +6,6 @@ import com.noxcrew.sheeplib.layout.linear
 import com.noxcrew.sheeplib.theme.Themed
 import com.noxcrew.sheeplib.widget.TextWidgets
 import com.noxcrew.sheeplib.widget.ThemedButton
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.StringWidget
 import net.minecraft.client.gui.layouts.LinearLayout
@@ -19,18 +17,14 @@ import xyz.nibblz.galapagos.data.FACTION_XP_PER_LEVEL
 import xyz.nibblz.galapagos.data.getFactionLevelAndProgress
 import xyz.nibblz.galapagos.data.getStarLevelEvolution
 import xyz.nibblz.galapagos.features.XPInfo
+import xyz.nibblz.galapagos.features.XPInfo.todayXP
+import xyz.nibblz.galapagos.features.XPInfo.totalXPToday
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.intToShortenedNumber
 import xyz.nibblz.galapagos.util.mcciProgressBar
 import xyz.nibblz.galapagos.util.mcciTextureComponent
-import java.util.*
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
-    val todayXP = XPInfo.XPSource.entries.associateWithTo(EnumMap(XPInfo.XPSource::class.java)) { 0 }
-    val todayXPEntries = XPInfo.XPSource.entries.associateWithTo(EnumMap(XPInfo.XPSource::class.java)) { 0 }
-
     fun shouldDisplay(displayType: Config.XPInfoDisplay): Boolean {
         return when(displayType) {
             Config.XPInfoDisplay.DISABLED -> false
@@ -72,26 +66,6 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
 
     override fun layout() = linear(LinearLayout.Orientation.VERTICAL) {
         val font = Minecraft.getInstance().font
-
-        val today = if (Config.values::startDayAtQuestRefresh.get())
-            Instant.fromEpochSeconds(Clock.System.now().epochSeconds - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
-        else Instant.fromEpochSeconds(Clock.System.now().epochSeconds).toLocalDateTime(TimeZone.currentSystemDefault())
-
-        todayXP.replaceAll { _, _ -> 0 }
-        todayXPEntries.replaceAll { _, _ -> 0 }
-
-        Galapagos.save.xpGains.forEach {
-            val date = if (Config.values::startDayAtQuestRefresh.get())
-                Instant.fromEpochSeconds(it.timestamp - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
-            else Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-
-            if (date.day != today.day || date.month != today.month || date.year != today.year) return@forEach
-
-            todayXP[it.source] = todayXP[it.source]!! + it.amount
-            todayXPEntries[it.source] = todayXPEntries[it.source]!! + 1
-        }
-
-        val totalXPToday = todayXP.entries.sumOf { it.value }
 
         if (shouldDisplay(Config.values::xpInfoTodaysXP.get())) {
             +StringWidget(Component.literal("Today's XP: ${"%,d".format(totalXPToday)}"), font)
