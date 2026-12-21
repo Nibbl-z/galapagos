@@ -86,7 +86,8 @@ object XPInfo : Feature {
             "sky_battle",
             "island_interface/game/sky_battle/icon",
             "Sky Battle",
-            StarLevelGame.SKY_BATTLE
+            StarLevelGame.SKY_BATTLE,
+            SkyBattleQuads
         ),
         SKY_BATTLE_SOLOS(
             listOf("sky_battle", "solo"),

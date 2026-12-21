@@ -116,6 +116,7 @@ val XP_TABLE: HashMap<XPInfo.XPSource, XPData> = hashMapOf(
     XPInfo.XPSource.SKY_BATTLE_QUADS to XPData(
         customStatisticTables = hashMapOf(
             "survival" to hashMapOf(
+                0 to 0,
                 30 to 25,
                 60 to 50,
                 90 to 75,
@@ -125,6 +126,7 @@ val XP_TABLE: HashMap<XPInfo.XPSource, XPData> = hashMapOf(
                 210 to 250
             ),
             "placement" to hashMapOf(
+                13 to 0,
                 12 to 75,
                 10 to 100,
                 7 to 125,
@@ -133,16 +135,6 @@ val XP_TABLE: HashMap<XPInfo.XPSource, XPData> = hashMapOf(
                 2 to 250,
                 1 to 300
             ),
-            "eliminations" to hashMapOf(
-                1 to 10,
-                2 to 20,
-                3 to 30,
-                4 to 50,
-                6 to 75,
-                8 to 100,
-                10 to 150,
-                12 to 200
-            )
         )
     ),
 

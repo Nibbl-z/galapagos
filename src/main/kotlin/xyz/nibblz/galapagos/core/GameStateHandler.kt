@@ -18,6 +18,7 @@ import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.util.getHighest
 import xyz.nibblz.galapagos.util.getLowest
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.time.Clock
 
 object GameStateHandler : CoreFeature {
@@ -165,10 +166,25 @@ object GameStateHandler : CoreFeature {
             var timeSurvived: Int = 0
             var deathCause: DeathCause = DeathCause.UNKNOWN
             var killCauses: MutableList<DeathCause> = mutableListOf()
+            val kills: Int
+                get() = killCauses.size
             var assists: Int = 0
+            var outlastedPlayers: Int = 0
+
+            val survivalPlacement: Int
+                get() = totalSurvivalPlacement - outlastedPlayers
+            var totalSurvivalPlacement: Int = 0
+            var teamPlacement = 0
+            var totalTeams = 0
 
             override fun projectedXP(): Int {
-                return 42
+                val killXP = min((kills + assists) * 15, 300)
+                val placementXP = XP_TABLE[XPInfo.XPSource.SKY_BATTLE_QUADS]!!.customStatisticTables["placement"]!!.getLowest(survivalPlacement)
+                val survivalXP = XP_TABLE[XPInfo.XPSource.SKY_BATTLE_QUADS]!!.customStatisticTables["survival"]!!.getHighest(timeSurvived)
+
+                Galapagos.logger.info("$killXP, $survivalPlacement - $placementXP, $timeSurvived - $survivalXP")
+
+                return killXP + max(placementXP, survivalXP)
             }
         }
 
@@ -271,6 +287,7 @@ object GameStateHandler : CoreFeature {
                 GameState.BattleBoxArena::class -> Galapagos.save.battleBoxArenaHistory.add(currentState as GameState.BattleBoxArena)
                 GameState.HoleInTheWall::class -> Galapagos.save.hitwHistory.add(currentState as GameState.HoleInTheWall)
                 GameState.SkyBattleSolo::class -> Galapagos.save.skyBattleSoloHistory.add(currentState as GameState.SkyBattleSolo)
+                GameState.SkyBattleQuads::class -> Galapagos.save.skyBattleQuadsHistory.add(currentState as GameState.SkyBattleQuads)
                 GameState.ParkourWarriorSurvivor::class -> Galapagos.save.parkourWarriorSurvivorHistory.add(currentState as GameState.ParkourWarriorSurvivor)
             }
         }
@@ -294,6 +311,7 @@ object GameStateHandler : CoreFeature {
             XPInfo.XPSource.BATTLE_BOX_ARENA -> GameState.BattleBoxArena(listOf())
             XPInfo.XPSource.HOLE_IN_THE_WALL -> GameState.HoleInTheWall(listOf())
             XPInfo.XPSource.SKY_BATTLE_SOLOS -> GameState.SkyBattleSolo(listOf())
+            XPInfo.XPSource.SKY_BATTLE_QUADS -> GameState.SkyBattleQuads(listOf())
             XPInfo.XPSource.PW_SURVIVAL -> GameState.ParkourWarriorSurvivor(listOf())
             else -> return
         }

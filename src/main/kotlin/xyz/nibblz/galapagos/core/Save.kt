@@ -46,6 +46,7 @@ object Save : CoreFeature {
         var battleBoxHistory: MutableList<GameStateHandler.GameState.BattleBox> = mutableListOf(),
         var hitwHistory: MutableList<GameStateHandler.GameState.HoleInTheWall> = mutableListOf(),
         var skyBattleSoloHistory: MutableList<GameStateHandler.GameState.SkyBattleSolo> = mutableListOf(),
+        var skyBattleQuadsHistory: MutableList<GameStateHandler.GameState.SkyBattleQuads> = mutableListOf(),
         var parkourWarriorSurvivorHistory: MutableList<GameStateHandler.GameState.ParkourWarriorSurvivor> = mutableListOf(),
         var battleBoxArenaHistory: MutableList<GameStateHandler.GameState.BattleBoxArena> = mutableListOf(),
 
