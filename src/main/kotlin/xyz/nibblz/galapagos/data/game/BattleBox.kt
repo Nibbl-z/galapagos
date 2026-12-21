@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.data.game
 
 import kotlinx.serialization.Serializable
-import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
@@ -47,8 +46,8 @@ enum class BattleBoxArenaCoreKitType(val label: String) {
     ORB("Orb"),
     PATH("Path"),
     PEEK("Peek"),
-    PIERCING("Piercing"), // unused
-    POISON("Poison"), // unused
+    PIERCING("Piercing"),
+    POISON("Poison"),
     POWER("Power"),
     PULL("Pull"), // unused.. what is this???
     PUSH("Push"), // unused
@@ -155,14 +154,6 @@ val BATTLE_BOX_ARENA_MAP_DEFAULT_KITS: HashMap<String, HashMap<BattleBoxKit, Bat
         BattleBoxKit.SHARPSHOOTER to BattleBoxArenaCoreKitType.COBWEB,
         BattleBoxKit.BALLER to BattleBoxArenaCoreKitType.BURST,
     ),
-    "Gold Mine Unboxed" to hashMapOf(
-        BattleBoxKit.FLANKER to BattleBoxArenaCoreKitType.FLIGHT,
-        BattleBoxKit.RANGER to BattleBoxArenaCoreKitType.TNT,
-        BattleBoxKit.HERO to BattleBoxArenaCoreKitType.LAUNCH,
-        BattleBoxKit.SCRAPPER to BattleBoxArenaCoreKitType.LAUNCH,
-        BattleBoxKit.SHARPSHOOTER to BattleBoxArenaCoreKitType.COBWEB,
-        BattleBoxKit.BALLER to BattleBoxArenaCoreKitType.BURST,
-    ),
     "Heater" to hashMapOf(
         BattleBoxKit.HEALER to BattleBoxArenaCoreKitType.POWER,
         BattleBoxKit.BALLER to BattleBoxArenaCoreKitType.DUNK,
@@ -170,14 +161,6 @@ val BATTLE_BOX_ARENA_MAP_DEFAULT_KITS: HashMap<String, HashMap<BattleBoxKit, Bat
         BattleBoxKit.GADGETEER to BattleBoxArenaCoreKitType.LAUNCH,
         BattleBoxKit.TRICKSTER to BattleBoxArenaCoreKitType.TNT,
         BattleBoxKit.SCRAPPER to BattleBoxArenaCoreKitType.RAPID_BOW,
-    ),
-    "Slay Unboxed" to hashMapOf(
-        BattleBoxKit.HERO to BattleBoxArenaCoreKitType.REBOUND,
-        BattleBoxKit.SPECTRE to BattleBoxArenaCoreKitType.JUMPSCARE,
-        BattleBoxKit.FLANKER to BattleBoxArenaCoreKitType.STANDARD,
-        BattleBoxKit.RANGER to BattleBoxArenaCoreKitType.BASTION,
-        BattleBoxKit.SHARPSHOOTER to BattleBoxArenaCoreKitType.STANDARD,
-        BattleBoxKit.SCRAPPER to BattleBoxArenaCoreKitType.SWORD,
     ),
     "Slay Unboxed" to hashMapOf(
         BattleBoxKit.HERO to BattleBoxArenaCoreKitType.REBOUND,
@@ -202,6 +185,22 @@ val BATTLE_BOX_ARENA_MAP_DEFAULT_KITS: HashMap<String, HashMap<BattleBoxKit, Bat
         BattleBoxKit.RANGER to BattleBoxArenaCoreKitType.PEEK,
         BattleBoxKit.TRICKSTER to BattleBoxArenaCoreKitType.MULTISHOT,
         BattleBoxKit.SHARPSHOOTER to BattleBoxArenaCoreKitType.MULTISHOT,
+    ),
+    "Marine Investigation Station" to hashMapOf(
+        BattleBoxKit.HEALER to BattleBoxArenaCoreKitType.OPORTUNE,
+        BattleBoxKit.HERO to BattleBoxArenaCoreKitType.POISON,
+        BattleBoxKit.BALLER to BattleBoxArenaCoreKitType.SUSTENANCE,
+        BattleBoxKit.TRICKSTER to BattleBoxArenaCoreKitType.POWER,
+        BattleBoxKit.GADGETEER to BattleBoxArenaCoreKitType.OPORTUNE,
+        BattleBoxKit.SCRAPPER to BattleBoxArenaCoreKitType.SCOUT
+    ),
+    "Trenches Unboxed" to hashMapOf(
+        BattleBoxKit.HEALER to BattleBoxArenaCoreKitType.MULTISHOT,
+        BattleBoxKit.SPECTRE to BattleBoxArenaCoreKitType.ESCAPE,
+        BattleBoxKit.FLANKER to BattleBoxArenaCoreKitType.TELE,
+        BattleBoxKit.SHARPSHOOTER to BattleBoxArenaCoreKitType.PIERCING,
+        BattleBoxKit.BALLER to BattleBoxArenaCoreKitType.OPORTUNE,
+        BattleBoxKit.TRICKSTER to BattleBoxArenaCoreKitType.STANDARD
     )
 )
 
