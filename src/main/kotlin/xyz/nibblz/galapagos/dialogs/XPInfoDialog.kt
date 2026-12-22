@@ -25,15 +25,6 @@ import xyz.nibblz.galapagos.util.mcciProgressBar
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 
 class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
-    fun shouldDisplay(displayType: Config.XPInfoDisplay): Boolean {
-        return when(displayType) {
-            Config.XPInfoDisplay.DISABLED -> false
-            Config.XPInfoDisplay.ENABLED -> true
-            Config.XPInfoDisplay.ENABLED_LOBBY -> XPInfo.inLobby
-            Config.XPInfoDisplay.ENABLED_GAMES -> !XPInfo.inLobby
-        }
-    }
-
     fun createMeterComponent(claimable: XPInfo.Claimable, name: String, sprite: String): Component {
         return createMeterComponent(claimable.completed, claimable.total, claimable.currentXP, claimable.requiredXP, name, sprite)
     }
@@ -67,11 +58,11 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
     override fun layout() = linear(LinearLayout.Orientation.VERTICAL) {
         val font = Minecraft.getInstance().font
 
-        if (shouldDisplay(Config.values::xpInfoTodaysXP.get())) {
+        if (Config.values::xpInfoTodaysXP.get().shouldDisplay(XPInfo.inLobby)) {
             +StringWidget(Component.literal("Today's XP: ${"%,d".format(totalXPToday)}"), font)
         }
 
-        if (shouldDisplay(Config.values::xpInfoGameXP.get())) {
+        if (Config.values::xpInfoGameXP.get().shouldDisplay(XPInfo.inLobby)) {
             if (!XPInfo.dialogShowBreakdown) {
                 XPInfo.currentGames.forEach {
                     +StringWidget(Component.empty()
@@ -105,7 +96,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             else -> "island_interface/quest_log/daily/daily_meter_0"
         }
 
-        if (shouldDisplay(Config.values::xpInfoDailyMeter.get()) && !(Config.values::xpInfoDisableDailyMeterIfMax.get() && meterSprite == "island_interface/quest_log/quest_complete")) {
+        if (Config.values::xpInfoDailyMeter.get().shouldDisplay(XPInfo.inLobby) && !(Config.values::xpInfoDisableDailyMeterIfMax.get() && meterSprite == "island_interface/quest_log/quest_complete")) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.dailyMeter, "Daily Meter", meterSprite))
         }
 
@@ -115,11 +106,11 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             else -> "island_interface/quest_log/meters/daily_vault_partly_full"
         }
 
-        if (shouldDisplay(Config.values::xpInfoWeeklyVault.get()) && !(Config.values::xpInfoDisableWeeklyVaultIfMax.get() && vaultSprite == "island_interface/quest_log/meters/daily_vault_full")) {
+        if (Config.values::xpInfoWeeklyVault.get().shouldDisplay(XPInfo.inLobby) && !(Config.values::xpInfoDisableWeeklyVaultIfMax.get() && vaultSprite == "island_interface/quest_log/meters/daily_vault_full")) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.weeklyVault, "Weekly Vault", vaultSprite))
         }
 
-        if ((XPInfo.seaMonstersActive && shouldDisplay(Config.values::xpInfoSeaMonstersEnergyMeter.get()))
+        if ((XPInfo.seaMonstersActive && Config.values::xpInfoSeaMonstersEnergyMeter.get().shouldDisplay(XPInfo.inLobby))
             && !(
                 Config.values::xpInfoDisableSeaMonstersEnergyMeterIfMax.get()
                 && XPInfo.seaMonstersEnergyMeter.completed == XPInfo.seaMonstersEnergyMeter.total
@@ -128,7 +119,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.seaMonstersEnergyMeter, "Energy Meter", "island_interface/navigator/sea_monster_event"))
         }
 
-        if (XPInfo.currentStarLevelGame != null && shouldDisplay(Config.values::xpInfoStarLevel.get())) {
+        if (XPInfo.currentStarLevelGame != null && Config.values::xpInfoStarLevel.get().shouldDisplay(XPInfo.inLobby)) {
             val starLevel = Galapagos.save.starLevelXP[XPInfo.currentStarLevelGame]!! / 3000
             val currentXP = Galapagos.save.starLevelXP[XPInfo.currentStarLevelGame]!! - (starLevel * 3000)
 
@@ -151,7 +142,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             })
         }
 
-        if (Galapagos.save.selectedFaction != null && shouldDisplay(Config.values::xpInfoFaction.get())) {
+        if (Galapagos.save.selectedFaction != null && Config.values::xpInfoFaction.get().shouldDisplay(XPInfo.inLobby)) {
             val factionData = getFactionLevelAndProgress(Galapagos.save.factionXP[Galapagos.save.selectedFaction] ?: 0)
             val factionLevel = factionData.first
             val factionProgress = factionData.second
@@ -179,7 +170,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             })
         }
 
-        if (shouldDisplay(Config.values::xpInfoGameXP.get())) {
+        if (Config.values::xpInfoGameXP.get().shouldDisplay(XPInfo.inLobby)) {
             +ThemedButton(Component.literal("${if (XPInfo.dialogShowBreakdown) "Hide" else "View"} XP Breakdown"), theme=this@XPInfoDialog) {
                 XPInfo.dialogShowBreakdown = !XPInfo.dialogShowBreakdown
                 super.init()

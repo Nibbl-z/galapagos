@@ -134,15 +134,29 @@ class Config {
     // XP Info
 
     enum class XPInfoDisplay(val label: String, val description: String) {
-        DISABLED("Disabled", "Will never show up."),
-        ENABLED("Enabled", "Will always show up."),
-        ENABLED_LOBBY("Enabled in Lobbies", "Will only show up in lobbies or fishing."),
-        ENABLED_GAMES("Enabled in Games", "Will only show up while in-game.");
+        DISABLED("Disabled", "Will never show up.") {
+            override fun shouldDisplay(inLobby: Boolean) = false
+        },
+        ENABLED("Enabled", "Will always show up.") {
+            override fun shouldDisplay(inLobby: Boolean) = true
+        },
+        ENABLED_LOBBY("Enabled in Lobbies", "Will only show up in lobbies or fishing.") {
+            override fun shouldDisplay(inLobby: Boolean) = inLobby
+        },
+        ENABLED_GAMES("Enabled in Games", "Will only show up while in-game.") {
+            override fun shouldDisplay(inLobby: Boolean) = !inLobby
+        };
 
         fun descriptionComponent(): MutableComponent {
             return Component.empty()
                 .append(Component.literal(label).withStyle(Style.EMPTY.withBold(true)))
                 .append(Component.literal(" - $description"))
+        }
+        
+        abstract fun shouldDisplay(inLobby: Boolean): Boolean
+        
+        companion object {
+            fun descriptionComponents(): List<Component> = entries.map { it.descriptionComponent() }
         }
     }
 
@@ -730,10 +744,7 @@ class Config {
                     name(Component.literal("XP Info Window"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the XP Info window should be open."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -745,10 +756,7 @@ class Config {
                     name(Component.literal("Daily Meter Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Daily Meter progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -769,10 +777,7 @@ class Config {
                     name(Component.literal("Weekly Vault Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Weekly Vault progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -793,10 +798,7 @@ class Config {
                     name(Component.literal("Star Level Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Star Level progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -808,10 +810,7 @@ class Config {
                     name(Component.literal("Faction Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Faction progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -823,10 +822,7 @@ class Config {
                     name(Component.literal("Today's XP Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Today's XP label should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -838,10 +834,7 @@ class Config {
                     name(Component.literal("Game XP Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Game XP label and the XP Breakdown button should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -881,10 +874,7 @@ class Config {
                     description(OptionDescription.of(
                         Component.literal("Controls when the Energy Meter progress bar should be visible on the XP window."),
                         Component.literal("Note: This feature is only relevant if a Sea Monsters event is currently active."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
