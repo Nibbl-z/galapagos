@@ -24,67 +24,43 @@ class Config {
     )
 
     // API
-    @SerialEntry
-    var usePersonalApiKey: Boolean = false
+    @SerialEntry var usePersonalApiKey: Boolean = false
 
     // Features
 
-    @SerialEntry
-    var features: MutableMap<String, Boolean> = mutableMapOf()
+    @SerialEntry var features: MutableMap<String, Boolean> = mutableMapOf()
 
     // Crate Chances
-    @SerialEntry
-    var highlightBestRepChance: Boolean = true
-    @SerialEntry
-    var highlightBestCosmeticChance: Boolean = true
-    @SerialEntry
-    var showNewCosmeticChance: Boolean = true
-    @SerialEntry
-    var showNewRepChance: Boolean = true
-    @SerialEntry
-    var showTrophiesPerRoll: Boolean = true
-    @SerialEntry
-    var showMythicCoresPerRoll: Boolean = true
-    @SerialEntry
-    var showArcaneCoresPerRoll: Boolean = true
-    @SerialEntry
-    var showMaxRepCrates: Boolean = true
-    @SerialEntry
-    var showMaxCosmeticCrates: Boolean = true
+    @SerialEntry var highlightBestRepChance: Boolean = true
+    @SerialEntry var highlightBestCosmeticChance: Boolean = true
+    @SerialEntry var showNewCosmeticChance: Boolean = true
+    @SerialEntry var showNewRepChance: Boolean = true
+    @SerialEntry var showTrophiesPerRoll: Boolean = true
+    @SerialEntry var showMythicCoresPerRoll: Boolean = true
+    @SerialEntry var showArcaneCoresPerRoll: Boolean = true
+    @SerialEntry var showMaxRepCrates: Boolean = true
+    @SerialEntry var showMaxCosmeticCrates: Boolean = true
 
     // Cosmetic Machine Chances
-    @SerialEntry
-    var detailedCosmeticMachineChances: Boolean = true
-    @SerialEntry
-    var showNewCosmeticChancePerPull: Boolean = true
-    @SerialEntry
-    var showNewRepChancePerPull: Boolean = true
-    @SerialEntry
-    var showTrophiesPerPull: Boolean = true
-    @SerialEntry
-    var showMythicCoresPerPull: Boolean = true
-    @SerialEntry
-    var showArcaneCoresPerPull: Boolean = true
+    @SerialEntry var detailedCosmeticMachineChances: Boolean = true
+    @SerialEntry var showNewCosmeticChancePerPull: Boolean = true
+    @SerialEntry var showNewRepChancePerPull: Boolean = true
+    @SerialEntry var showTrophiesPerPull: Boolean = true
+    @SerialEntry var showMythicCoresPerPull: Boolean = true
+    @SerialEntry var showArcaneCoresPerPull: Boolean = true
 
     // Island Exchange Unit Price
-    @SerialEntry
-    var exchangeShowUnitPrice: Boolean = true
-    @SerialEntry
-    var exchangeShowSoulEquivalent: Boolean = true
-    @SerialEntry
-    var exchangeShowWispEquivalent: Boolean = true
+    @SerialEntry var exchangeShowUnitPrice: Boolean = true
+    @SerialEntry var exchangeShowSoulEquivalent: Boolean = true
+    @SerialEntry var exchangeShowWispEquivalent: Boolean = true
 
     // Crafting Instructions
-    @SerialEntry
-    var craftingInstructionsShowCraftTime: Boolean = true
-    @SerialEntry
-    var craftingInstructionsShowGloop: Boolean = true
+    @SerialEntry var craftingInstructionsShowCraftTime: Boolean = true
+    @SerialEntry var craftingInstructionsShowGloop: Boolean = true
 
     // Blueprint Assembler Info
-    @SerialEntry
-    var assemblerInfoShowNewTrophies: Boolean = true
-    @SerialEntry
-    var assemblerInfoShowNewRep: Boolean = true
+    @SerialEntry var assemblerInfoShowNewTrophies: Boolean = true
+    @SerialEntry var assemblerInfoShowNewRep: Boolean = true
 
     enum class AssemblerCoreInfoType(val label: String, val description: String) {
         DISABLED("Disabled", "Disables showing info of this core type."),
@@ -98,38 +74,25 @@ class Config {
         }
     }
 
-    @SerialEntry
-    var assemblerInfoStandardCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
-    @SerialEntry
-    var assemblerInfoExclusiveCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
-    @SerialEntry
-    var assemblerInfoMythicCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
-    @SerialEntry
-    var assemblerInfoArcaneCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoStandardCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoExclusiveCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoMythicCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoArcaneCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
 
     // Weekly Vault Info
-    @SerialEntry
-    var weeklyVaultInfoShowTotalProgress: Boolean = true
-    @SerialEntry
-    var weeklyVaultInfoShowNeededXPPerDay: Boolean = true
+    @SerialEntry var weeklyVaultInfoShowTotalProgress: Boolean = true
+    @SerialEntry var weeklyVaultInfoShowNeededXPPerDay: Boolean = true
 
     // Trophy Tracking
-    @SerialEntry
-    var trophyTrackingShowTypeBreakdown: Boolean = true
-    @SerialEntry
-    var trophyTrackingShowCategoryBreakdown: Boolean = true
+    @SerialEntry var trophyTrackingShowTypeBreakdown: Boolean = true
+    @SerialEntry var trophyTrackingShowCategoryBreakdown: Boolean = true
 
     // Average Income
-    @SerialEntry
-    var averageIncomeIncludeQuestScrolls: Boolean = true
-    @SerialEntry
-    var averageIncomeDailies: Int = 10
-    @SerialEntry
-    var averageIncomeWeeklies: Int = 10
-    @SerialEntry
-    var averageIncomeMeters: Int = 15
-    @SerialEntry
-    var averageIncomeVaultClaims: Int = 60
+    @SerialEntry var averageIncomeIncludeQuestScrolls: Boolean = true
+    @SerialEntry var averageIncomeDailies: Int = 10
+    @SerialEntry var averageIncomeWeeklies: Int = 10
+    @SerialEntry var averageIncomeMeters: Int = 15
+    @SerialEntry var averageIncomeVaultClaims: Int = 60
 
     // XP Info
 
@@ -160,46 +123,27 @@ class Config {
         }
     }
 
-    @SerialEntry
-    var xpInfoWindow: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoWindowCompact: Boolean = false
-    @SerialEntry
-    var xpInfoDailyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoDisableDailyMeterIfMax: Boolean = true
-    @SerialEntry
-    var xpInfoWeeklyVault: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoDisableWeeklyVaultIfMax: Boolean = true
-    @SerialEntry
-    var xpInfoStarLevel: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoFaction: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoTodaysXP: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoGameXP: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoSeaMonstersEnergyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoDisableSeaMonstersEnergyMeterIfMax: Boolean = true // best config key ever?
-    @SerialEntry
-    var xpInfoNavigatorTodayXP: Boolean = true
-    @SerialEntry
-    var xpInfoNavigatorTodayAverageXP: Boolean = true
-    @SerialEntry
-    var xpInfoNavigatorAlltimeAverageXP: Boolean = true
-    @SerialEntry
-    var xpInfoNavigatorViewHistoryEnabled: Boolean = true
+    @SerialEntry var xpInfoWindow: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoWindowCompact: Boolean = false
+    @SerialEntry var xpInfoDailyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoDisableDailyMeterIfMax: Boolean = true
+    @SerialEntry var xpInfoWeeklyVault: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoDisableWeeklyVaultIfMax: Boolean = true
+    @SerialEntry var xpInfoStarLevel: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoFaction: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoTodaysXP: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoGameXP: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoSeaMonstersEnergyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoDisableSeaMonstersEnergyMeterIfMax: Boolean = true // best config key ever?
+    @SerialEntry var xpInfoNavigatorTodayXP: Boolean = true
+    @SerialEntry var xpInfoNavigatorTodayAverageXP: Boolean = true
+    @SerialEntry var xpInfoNavigatorAlltimeAverageXP: Boolean = true
+    @SerialEntry var xpInfoNavigatorViewHistoryEnabled: Boolean = true
 
     // Misc
-    @SerialEntry
-    var twentyFourHourTime: Boolean = false
-    @SerialEntry
-    var startDayAtQuestRefresh: Boolean = false
-    @SerialEntry
-    var decimalPoints: Int = 3
+    @SerialEntry var twentyFourHourTime: Boolean = false
+    @SerialEntry var startDayAtQuestRefresh: Boolean = false
+    @SerialEntry var decimalPoints: Int = 3
 
     companion object {
         val handler: ConfigClassHandler<Config> = ConfigClassHandler.createBuilder(Config::class.java)

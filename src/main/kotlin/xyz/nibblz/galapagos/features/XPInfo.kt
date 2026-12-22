@@ -227,15 +227,6 @@ object XPInfo : ConfigurableFeature {
         handleProjectedXPStatistics(packet)
     }
 
-    fun shouldDisplay(displayType: Config.XPInfoDisplay): Boolean {
-        return when(displayType) {
-            Config.XPInfoDisplay.DISABLED -> false
-            Config.XPInfoDisplay.ENABLED -> true
-            Config.XPInfoDisplay.ENABLED_LOBBY -> inLobby
-            Config.XPInfoDisplay.ENABLED_GAMES -> !inLobby
-        }
-    }
-
     fun refreshDialog() {
         todayXP.replaceAll { _, _ -> 0 }
         todayXPEntries.replaceAll { _, _ -> 0 }
@@ -257,7 +248,7 @@ object XPInfo : ConfigurableFeature {
 
         totalXPToday = todayXP.entries.sumOf { it.value }
 
-        if (!shouldDisplay(Config.values::xpInfoWindow.get()) || !enabled) {
+        if (!Config.values::xpInfoWindow.get().shouldDisplay(inLobby) || !enabled) {
             dialog?.close()
             return
         }
