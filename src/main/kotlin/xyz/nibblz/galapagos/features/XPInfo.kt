@@ -41,6 +41,7 @@ import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.mixin.HudAccessor
 import xyz.nibblz.galapagos.screens.history.BattleBoxArenaHistory
 import xyz.nibblz.galapagos.screens.history.BattleBoxHistory
+import xyz.nibblz.galapagos.screens.history.SkyBattleQuadsHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleSoloHistory
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.Vector2
@@ -92,7 +93,8 @@ object XPInfo : Feature {
             "island_interface/game/sky_battle/icon",
             "Sky Battle",
             StarLevelGame.SKY_BATTLE,
-            SkyBattleQuads
+            SkyBattleQuads,
+            SkyBattleQuadsHistory::class
         ),
         SKY_BATTLE_SOLOS(
             listOf("sky_battle", "solo"),

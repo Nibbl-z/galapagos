@@ -1,10 +1,6 @@
 package xyz.nibblz.galapagos.screens
 
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
@@ -15,6 +11,7 @@ import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.features.TrophyTracking
 import xyz.nibblz.galapagos.ui.*
 import xyz.nibblz.galapagos.util.Glyphs
+import xyz.nibblz.galapagos.util.getTimeString
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 import java.util.*
 import kotlin.time.Instant
@@ -173,20 +170,6 @@ class TrophyHistory : LayoutScreen() {
 
             changeContainer.child(sprite)
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
-                date.time.format(LocalTime.Format {
-                    amPmHour(Padding.NONE)
-                    char(':')
-                    minute()
-                    char(':')
-                    second()
-                    char(' ')
-                    amPmMarker("AM", "PM")
-                })
-            } else {
-                date.time.toString()
-            }
-
             changeContainer.child(
                 Flow.vertical(Sizing.fill(80), Sizing.content())
                     .child(Label(
@@ -194,7 +177,7 @@ class TrophyHistory : LayoutScreen() {
                             .append(Glyphs.getGlyphComponent("_fonts/icon/trophy/${it.type.sprite}.png"))
                     ))
                     .child(Label(titleComponent).horizontalSizing(Sizing.fill()))
-                    .child(Label(Component.literal(time).withColor(TextColor.GRAY.value)))
+                    .child(Label(Component.literal(date.getTimeString()).withColor(TextColor.GRAY.value)))
             )
 
             changeContainer.padding(Insets.all(4))

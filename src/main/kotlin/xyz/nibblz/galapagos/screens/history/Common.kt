@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 import net.minecraft.util.ARGB
+import xyz.nibblz.galapagos.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.ui.*
 import kotlin.collections.component1
@@ -67,4 +68,70 @@ fun createCauseGraph(data: HashMap<DeathCause, Int>, label: String): Flow {
 
 
     return root
+}
+
+class PercentRateData<T> {
+    val rates: HashMap<T, Double> = hashMapOf()
+
+    fun byRate(map: HashMap<T, Pair<Int, Int>>) = map.keys.sortedBy {
+        val positive = map[it]!!.first
+        val negative = map[it]!!.second
+        val rate = positive.toDouble() / (positive + negative).toDouble()
+        if (rate.isInfinite() || rate.isNaN()) { return@sortedBy -1.0 }
+
+        rates[it] = rate
+
+        rate
+    }
+}
+
+data class SkyBattleDataPoint(
+    val placement: Int,
+    var eliminations: Int,
+    val timeSurvived: Int
+)
+
+data class SkyBattleStats(
+    val mapData: HashMap<String, MutableList<SkyBattleDataPoint>> = hashMapOf(),
+    val kills: HashMap<DeathCause, Int> = hashMapOf(),
+    val deaths: HashMap<DeathCause, Int> = hashMapOf(),
+) {
+    fun update(
+        placement: Int,
+        eliminations: Int,
+        timeSurvived: Int,
+        map: String,
+        killCauses: List<DeathCause>,
+        deathCause: DeathCause,
+    ) {
+        val dataPoint = SkyBattleDataPoint(
+            placement,
+            eliminations,
+            timeSurvived
+        )
+
+        mapData.putIfAbsent(map, mutableListOf())
+        mapData[map]?.add(dataPoint)
+
+        killCauses.forEach { cause -> kills[cause] = (kills[cause] ?: 0) + 1 }
+        if (deathCause != DeathCause.UNKNOWN) deaths[deathCause] = (deaths[deathCause] ?: 0) + 1
+    }
+
+    fun update(game: GameStateHandler.GameState.SkyBattleQuads) = update(
+        game.survivalPlacement,
+        game.eliminations,
+        game.timeSurvived,
+        game.map,
+        game.killCauses,
+        game.deathCause
+    )
+
+    fun update(game: GameStateHandler.GameState.SkyBattleSolo) = update(
+        game.placement,
+        game.kills,
+        game.timeSurvived,
+        game.map,
+        game.killCauses,
+        game.deathCause
+    )
 }

@@ -1,17 +1,12 @@
 package xyz.nibblz.galapagos.screens.history
 
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
-import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.BATTLE_BOX_ARENA_MAP_DEFAULT_KITS
 import xyz.nibblz.galapagos.data.game.BattleBoxArenaCoreKitType
@@ -22,6 +17,7 @@ import xyz.nibblz.galapagos.data.game.bbaKitComponent
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.ui.*
 import xyz.nibblz.galapagos.util.Glyphs
+import xyz.nibblz.galapagos.util.getTimeString
 import xyz.nibblz.galapagos.util.percentageToColor
 import kotlin.time.Instant
 
@@ -43,8 +39,8 @@ class BattleBoxArenaHistory : BaseHistory() {
 
             val dataPoint = DataPoint(
                 it.rounds.count { round -> round == BattleBoxRound.WIN } == 5,
-                it.getPlayer()?.kills ?: 0,
-                it.getPlayer()?.deaths ?: 0
+                it.player?.kills ?: 0,
+                it.player?.deaths ?: 0
             )
 
             mapData.putIfAbsent(it.map, mutableListOf())
@@ -108,22 +104,8 @@ class BattleBoxArenaHistory : BaseHistory() {
 
             val date = Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
-                date.time.format(LocalTime.Format {
-                    amPmHour(Padding.NONE)
-                    char(':')
-                    minute()
-                    char(':')
-                    second()
-                    char(' ')
-                    amPmMarker("AM", "PM")
-                })
-            } else {
-                date.time.toString()
-            }
-
             leftContent.child(Label(Component.literal(
-                "${date.month.name.lowercase().replaceFirstChar { char -> char.uppercase() }} ${date.day}, ${date.year}\n$time"
+                "${date.month.name.lowercase().replaceFirstChar { char -> char.uppercase() }} ${date.day}, ${date.year}\n${date.getTimeString()}"
             ).withColor(TextColor.GRAY.value)).margins(Insets.top(10)))
 
             val rightContent = Flow.vertical(Sizing.fill(65), Sizing.content())
@@ -160,7 +142,7 @@ class BattleBoxArenaHistory : BaseHistory() {
                 )
             }
 
-            val playerStats = it.getPlayer()
+            val playerStats = it.player
 
             rightContent.child(
                 Label(

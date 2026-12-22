@@ -122,7 +122,7 @@ object BattleBoxArena : Handler {
         if (storeRoundStats) {
             storeRoundStats = false
             //val previous = state.roundStats.getOrNull(state.roundStats.size - 1)
-            val stats = state.getPlayer()
+            val stats = state.player
 
             state.roundStats.add(GameStateHandler.BattleBoxRoundStats(
                 kills = stats?.kills ?: 0,

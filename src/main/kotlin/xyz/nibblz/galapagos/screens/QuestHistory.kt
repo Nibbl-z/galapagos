@@ -1,10 +1,6 @@
 package xyz.nibblz.galapagos.screens
 
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
@@ -12,6 +8,7 @@ import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.ui.*
+import xyz.nibblz.galapagos.util.getTimeString
 import kotlin.time.Instant
 
 class QuestHistory : LayoutScreen() {
@@ -42,24 +39,10 @@ class QuestHistory : LayoutScreen() {
                 )
             )
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
-                date.time.format(LocalTime.Format {
-                    amPmHour(Padding.NONE)
-                    char(':')
-                    minute()
-                    char(':')
-                    second()
-                    char(' ')
-                    amPmMarker("AM", "PM")
-                })
-            } else {
-                date.time.toString()
-            }
-
             changeContainer.child(
                 Flow.vertical(Sizing.fill(80), Sizing.content())
                     .child(Label(Component.literal(it.getLabel()).withColor(it.rarity.color)).horizontalSizing(Sizing.fill()))
-                    .child(Label(Component.literal(time).withColor(TextColor.GRAY.value)))
+                    .child(Label(Component.literal(date.getTimeString()).withColor(TextColor.GRAY.value)))
             )
 
             changeContainer.padding(Insets.all(4))

@@ -1,7 +1,13 @@
 package xyz.nibblz.galapagos.util
 
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import net.minecraft.client.Minecraft
 import net.minecraft.util.ARGB
+import xyz.nibblz.galapagos.config.Config
 import java.math.BigDecimal
 
 // stealing from devcmb stealing from pe3ep part 1
@@ -64,3 +70,31 @@ fun percentageToColor(percent: Double): Int {
         ARGB.color(255, (255 * ((percent - 0.5) * 2.0)).toInt() + 255, 0)
     }
 }
+
+// devcmb pulled this up by typing in the github url for the specific file its in
+// 600 hours of tree tumblers does this to you
+/** Gets the ordinal suffix for [num] **/
+fun getOrdinalSuffix(num: Int): String {
+    if (num % 100 in 11..13) return "th"
+    return when (num % 10) {
+        1 -> "st"
+        2 -> "nd"
+        3 -> "rd"
+        else -> "th"
+    }
+}
+
+fun LocalDateTime.getTimeString() =
+    if (!Config.values::twentyFourHourTime.get()) {
+        time.format(LocalTime.Format {
+            amPmHour(Padding.NONE)
+            char(':')
+            minute()
+            char(':')
+            second()
+            char(' ')
+            amPmMarker("AM", "PM")
+        })
+    } else {
+        time.toString()
+    }

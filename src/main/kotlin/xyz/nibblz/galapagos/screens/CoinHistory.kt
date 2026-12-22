@@ -1,10 +1,6 @@
 package xyz.nibblz.galapagos.screens
 
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Checkbox
@@ -18,6 +14,7 @@ import xyz.nibblz.galapagos.features.CoinTracking.getIcon
 import xyz.nibblz.galapagos.features.CoinTracking.getSource
 import xyz.nibblz.galapagos.ui.*
 import xyz.nibblz.galapagos.util.Glyphs
+import xyz.nibblz.galapagos.util.getTimeString
 import kotlin.time.Instant
 
 class CoinHistory : LayoutScreen() {
@@ -82,20 +79,6 @@ class CoinHistory : LayoutScreen() {
                 )
             )
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
-                date.time.format(LocalTime.Format {
-                    amPmHour(Padding.NONE)
-                    char(':')
-                    minute()
-                    char(':')
-                    second()
-                    char(' ')
-                    amPmMarker("AM", "PM")
-                })
-            } else {
-                date.time.toString()
-            }
-
             changeContainer.child(
                 Flow.vertical(Sizing.fill(80), Sizing.content())
                     .child(Label(
@@ -104,7 +87,7 @@ class CoinHistory : LayoutScreen() {
                             .append(Glyphs.getGlyphComponent("_fonts/icon/coin.png"))
                     ))
                     .child(Label(Component.literal(it.getSource())).horizontalSizing(Sizing.fill()))
-                    .child(Label(Component.literal(time).withColor(TextColor.GRAY.value)))
+                    .child(Label(Component.literal(date.getTimeString()).withColor(TextColor.GRAY.value)))
             )
 
             changeContainer.padding(Insets.all(4))
