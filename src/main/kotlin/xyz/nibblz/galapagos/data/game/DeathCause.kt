@@ -9,8 +9,7 @@ import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 
 
-enum class DeathCause(val messages: List<String> = listOf(), val sprite: String = "", val label: String = "Unknown") {
-    NONE,
+enum class DeathCause(val messages: List<String>, val sprite: String, val label: String) {
     MELEE(listOf("slain"), "\uE00D", "Melee"),
     RANGED(listOf("shot"), "\uE00E", "Ranged"),
     EXPLOSIVE(listOf("blown up"), "island_interface/social/session/settings/enable_tnt_crates", "Explosive"), // ig it works
@@ -23,7 +22,7 @@ enum class DeathCause(val messages: List<String> = listOf(), val sprite: String 
     KNOCKBACK(listOf("knocked back"), "\uE00B", "Knockback Spark"), // i believe this is from someone dying to the void (or maybe fall damage too?) via the knockback effect
     DROWNED(listOf("drowned"), "\uE00A", "Drowned"),
     DISCONNECT(listOf("logged out"), "_fonts/icon/leave", "Disconnect"),
-    UNKNOWN(listOf("died"), "_fonts/icon/skull_small"); // probably from disconnect?
+    UNKNOWN(listOf("died"), "_fonts/icon/skull_small", "Unknown"); // probably from disconnect?
 
     fun createIconComponent(tooltip: Boolean): MutableComponent {
         val component = if (sprite.contains("_fonts")) Glyphs.getGlyphComponent("${sprite}.png")
