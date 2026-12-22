@@ -70,19 +70,9 @@ object BattleBoxArena : Handler {
 
         if (message.contains("Round") && message.contains("Over!")) storeRoundStats = true
 
-        if (message.contains(Minecraft.getInstance().user.name, true)) {
-            val cause = DeathCause.entries.find { it.messages.any { phrase -> message.contains(phrase, true) } } ?: DeathCause.UNKNOWN
-
-            // is this stupid? yes. will it work? maybe.
-            val nameLocation = message.indexOf(Minecraft.getInstance().user.name, 0, false)
-            val causeLocation = cause.messages.firstNotNullOfOrNull {
-                val index = message.indexOf(it)
-                if (index == -1) null else index
-            } ?: -1
-            val isKill = nameLocation > causeLocation
-
-            if (isKill) state.killCauses.add(cause) else state.deathCauses.add(cause)
-        }
+        val deathEvent = DeathCause.handlePlayerDeath(message) ?: return
+        val cause = deathEvent.cause
+        if (deathEvent.isKill) state.killCauses.add(cause) else state.deathCauses.add(cause)
     }
 
     override fun update() {

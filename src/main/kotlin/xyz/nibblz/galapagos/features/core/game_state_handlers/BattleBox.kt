@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
-import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import xyz.nibblz.galapagos.features.core.GameStateHandler.BattleBoxPlayerState
 import xyz.nibblz.galapagos.features.core.GameStateHandler.GameState
@@ -33,19 +32,9 @@ object BattleBox : Handler {
             state.kit = kit
         }
 
-        if (message.contains(Minecraft.getInstance().user.name, true)) {
-            val cause = DeathCause.entries.find { it.messages.any { phrase -> message.contains(phrase, true) } } ?: DeathCause.UNKNOWN
-
-            // is this stupid? yes. will it work? maybe.
-            val nameLocation = message.indexOf(Minecraft.getInstance().user.name, 0, false)
-            val causeLocation = cause.messages.firstNotNullOfOrNull {
-                val index = message.indexOf(it)
-                if (index == -1) null else index
-            } ?: -1
-            val isKill = nameLocation > causeLocation
-
-            if (isKill) state.killCauses.add(cause) else state.deathCauses.add(cause)
-        }
+        val deathEvent = DeathCause.handlePlayerDeath(message) ?: return
+        val cause = deathEvent.cause
+        if (deathEvent.isKill) state.killCauses.add(cause) else state.deathCauses.add(cause)
     }
 
     override fun update() {

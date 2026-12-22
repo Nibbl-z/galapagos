@@ -1,5 +1,6 @@
 package xyz.nibblz.galapagos.data.game
 
+import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
@@ -45,5 +46,28 @@ enum class DeathCause(val messages: List<String>, val sprite: String, val label:
 
     fun createIconAndLabelComponent(): MutableComponent {
         return Component.empty().append(createIconComponent(false)).append(Component.literal(" $label"))
+    }
+
+    companion object {
+        data class DeathEvent(
+            val cause: DeathCause,
+            val isKill: Boolean
+        )
+
+        fun handlePlayerDeath(message: String): DeathEvent? {
+            if (!message.contains(Minecraft.getInstance().user.name, true)) return null
+
+            val cause = DeathCause.entries.find { it.messages.any { phrase -> message.contains(phrase, true) } } ?: UNKNOWN
+
+            // is this stupid? yes. will it work? maybe.
+            val nameLocation = message.indexOf(Minecraft.getInstance().user.name, 0, false)
+            val causeLocation = cause.messages.firstNotNullOfOrNull {
+                val index = message.indexOf(it)
+                if (index == -1) null else index
+            } ?: -1
+            val isKill = nameLocation > causeLocation
+
+            return DeathEvent(cause, isKill)
+        }
     }
 }
