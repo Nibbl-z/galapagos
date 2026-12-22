@@ -14,6 +14,7 @@ import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.features.ConfigurableFeature
+import xyz.nibblz.galapagos.features.XPInfo
 import java.text.DecimalFormat
 
 class Config {
@@ -98,16 +99,16 @@ class Config {
 
     enum class XPInfoDisplay(val label: String, val description: String) {
         DISABLED("Disabled", "Will never show up.") {
-            override fun shouldDisplay(inLobby: Boolean) = false
+            override fun shouldDisplay() = false
         },
         ENABLED("Enabled", "Will always show up.") {
-            override fun shouldDisplay(inLobby: Boolean) = true
+            override fun shouldDisplay() = true
         },
         ENABLED_LOBBY("Enabled in Lobbies", "Will only show up in lobbies or fishing.") {
-            override fun shouldDisplay(inLobby: Boolean) = inLobby
+            override fun shouldDisplay() = XPInfo.inLobby
         },
         ENABLED_GAMES("Enabled in Games", "Will only show up while in-game.") {
-            override fun shouldDisplay(inLobby: Boolean) = !inLobby
+            override fun shouldDisplay() = !XPInfo.inLobby
         };
 
         fun descriptionComponent(): MutableComponent {
@@ -116,7 +117,7 @@ class Config {
                 .append(Component.literal(" - $description"))
         }
         
-        abstract fun shouldDisplay(inLobby: Boolean): Boolean
+        abstract fun shouldDisplay(): Boolean
         
         companion object {
             fun descriptionComponents(): List<Component> = entries.map { it.descriptionComponent() }

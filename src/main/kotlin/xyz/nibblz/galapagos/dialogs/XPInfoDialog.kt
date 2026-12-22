@@ -58,11 +58,11 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
     override fun layout() = linear(LinearLayout.Orientation.VERTICAL) {
         val font = Minecraft.getInstance().font
 
-        if (Config.values.xpInfoTodaysXP.shouldDisplay(XPInfo.inLobby)) {
+        if (Config.values.xpInfoTodaysXP.shouldDisplay()) {
             +StringWidget(Component.literal("Today's XP: ${"%,d".format(totalXPToday)}"), font)
         }
 
-        if (Config.values.xpInfoGameXP.shouldDisplay(XPInfo.inLobby)) {
+        if (Config.values.xpInfoGameXP.shouldDisplay()) {
             if (!XPInfo.dialogShowBreakdown) {
                 XPInfo.currentGames.forEach {
                     +StringWidget(Component.empty()
@@ -96,7 +96,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             else -> "island_interface/quest_log/daily/daily_meter_0"
         }
 
-        if (Config.values.xpInfoDailyMeter.shouldDisplay(XPInfo.inLobby) && !(Config.values.xpInfoDisableDailyMeterIfMax && meterSprite == "island_interface/quest_log/quest_complete")) {
+        if (Config.values.xpInfoDailyMeter.shouldDisplay() && !(Config.values.xpInfoDisableDailyMeterIfMax && meterSprite == "island_interface/quest_log/quest_complete")) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.dailyMeter, "Daily Meter", meterSprite))
         }
 
@@ -106,11 +106,11 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             else -> "island_interface/quest_log/meters/daily_vault_partly_full"
         }
 
-        if (Config.values.xpInfoWeeklyVault.shouldDisplay(XPInfo.inLobby) && !(Config.values.xpInfoDisableWeeklyVaultIfMax && vaultSprite == "island_interface/quest_log/meters/daily_vault_full")) {
+        if (Config.values.xpInfoWeeklyVault.shouldDisplay() && !(Config.values.xpInfoDisableWeeklyVaultIfMax && vaultSprite == "island_interface/quest_log/meters/daily_vault_full")) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.weeklyVault, "Weekly Vault", vaultSprite))
         }
 
-        if ((XPInfo.seaMonstersActive && Config.values.xpInfoSeaMonstersEnergyMeter.shouldDisplay(XPInfo.inLobby))
+        if ((XPInfo.seaMonstersActive && Config.values.xpInfoSeaMonstersEnergyMeter.shouldDisplay())
             && !(
                 Config.values.xpInfoDisableSeaMonstersEnergyMeterIfMax
                 && XPInfo.seaMonstersEnergyMeter.completed == XPInfo.seaMonstersEnergyMeter.total
@@ -119,7 +119,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.seaMonstersEnergyMeter, "Energy Meter", "island_interface/navigator/sea_monster_event"))
         }
 
-        if (XPInfo.currentStarLevelGame != null && Config.values.xpInfoStarLevel.shouldDisplay(XPInfo.inLobby)) {
+        if (XPInfo.currentStarLevelGame != null && Config.values.xpInfoStarLevel.shouldDisplay()) {
             val starLevel = Galapagos.save.starLevelXP[XPInfo.currentStarLevelGame]!! / 3000
             val currentXP = Galapagos.save.starLevelXP[XPInfo.currentStarLevelGame]!! - (starLevel * 3000)
 
@@ -142,7 +142,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             })
         }
 
-        if (Galapagos.save.selectedFaction != null && Config.values.xpInfoFaction.shouldDisplay(XPInfo.inLobby)) {
+        if (Galapagos.save.selectedFaction != null && Config.values.xpInfoFaction.shouldDisplay()) {
             val factionData = getFactionLevelAndProgress(Galapagos.save.factionXP[Galapagos.save.selectedFaction] ?: 0)
             val factionLevel = factionData.first
             val factionProgress = factionData.second
@@ -170,7 +170,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             })
         }
 
-        if (Config.values.xpInfoGameXP.shouldDisplay(XPInfo.inLobby)) {
+        if (Config.values.xpInfoGameXP.shouldDisplay()) {
             +ThemedButton(Component.literal("${if (XPInfo.dialogShowBreakdown) "Hide" else "View"} XP Breakdown"), theme=this@XPInfoDialog) {
                 XPInfo.dialogShowBreakdown = !XPInfo.dialogShowBreakdown
                 super.init()

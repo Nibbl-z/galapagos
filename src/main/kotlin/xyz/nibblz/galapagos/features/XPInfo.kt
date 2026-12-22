@@ -433,7 +433,7 @@ object XPInfo : ConfigurableFeature {
 
         totalXPToday = todayXP.entries.sumOf { it.value }
 
-        if (!Config.values.xpInfoWindow.shouldDisplay(inLobby) || !enabled) {
+        if (!Config.values.xpInfoWindow.shouldDisplay() || !enabled) {
             dialog?.close()
             return
         }
