@@ -231,12 +231,12 @@ object XPInfo : ConfigurableFeature {
         todayXP.replaceAll { _, _ -> 0 }
         todayXPEntries.replaceAll { _, _ -> 0 }
 
-        val today = if (Config.values::startDayAtQuestRefresh.get())
+        val today = if (Config.values.startDayAtQuestRefresh)
             Instant.fromEpochSeconds(Clock.System.now().epochSeconds - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
         else Instant.fromEpochSeconds(Clock.System.now().epochSeconds).toLocalDateTime(TimeZone.currentSystemDefault())
 
         Galapagos.save.xpGains.forEach {
-            val date = if (Config.values::startDayAtQuestRefresh.get())
+            val date = if (Config.values.startDayAtQuestRefresh)
                 Instant.fromEpochSeconds(it.timestamp - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
             else Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
 
@@ -248,7 +248,7 @@ object XPInfo : ConfigurableFeature {
 
         totalXPToday = todayXP.entries.sumOf { it.value }
 
-        if (!Config.values::xpInfoWindow.get().shouldDisplay(inLobby) || !enabled) {
+        if (!Config.values.xpInfoWindow.shouldDisplay(inLobby) || !enabled) {
             dialog?.close()
             return
         }
@@ -351,8 +351,8 @@ object XPInfo : ConfigurableFeature {
         }
 
         if (
-            ((packet.server == "lobby" || packet.server == "fishing") && Config.values::xpInfoWindow.get() == Config.XPInfoDisplay.ENABLED_GAMES)
-            || (packet.server == "game" && Config.values::xpInfoWindow.get() == Config.XPInfoDisplay.ENABLED_LOBBY)
+            ((packet.server == "lobby" || packet.server == "fishing") && Config.values.xpInfoWindow == Config.XPInfoDisplay.ENABLED_GAMES)
+            || (packet.server == "game" && Config.values.xpInfoWindow == Config.XPInfoDisplay.ENABLED_LOBBY)
         ) {
             dialog?.close()
             return
@@ -448,7 +448,7 @@ object XPInfo : ConfigurableFeature {
         var index = components.indexOfFirst { it.string.contains("Click to") }
         if (index == -1) return
 
-        if (Config.values::xpInfoNavigatorTodayXP.get()) {
+        if (Config.values.xpInfoNavigatorTodayXP) {
             components.add(index,
                 Component.literal("Today's XP: ").withColor(TextColor.AQUA.value)
                     .append(Component.literal("%,d".format(todayXP[game])).withColor(0xFFFFFF))
@@ -457,7 +457,7 @@ object XPInfo : ConfigurableFeature {
         }
 
         if (game != XPSource.PW_SOLO && game != XPSource.FISHING) { // doesn't make sense to have this line for these games
-            if (todayXPEntries[game]!! != 0 && Config.values::xpInfoNavigatorTodayAverageXP.get()) {
+            if (todayXPEntries[game]!! != 0 && Config.values.xpInfoNavigatorTodayAverageXP) {
                 components.add(index,
                     Component.literal("Average XP/Game: ").withColor(TextColor.AQUA.value)
                         .append(Component.literal("%,d".format(todayXP[game]!! / todayXPEntries[game]!!)).withColor(0xFFFFFF))
@@ -466,7 +466,7 @@ object XPInfo : ConfigurableFeature {
                 index++
             }
 
-            if (Galapagos.save.gamesPlayed.getOrDefault(game, 0) != 0 && Config.values::xpInfoNavigatorAlltimeAverageXP.get()) {
+            if (Galapagos.save.gamesPlayed.getOrDefault(game, 0) != 0 && Config.values.xpInfoNavigatorAlltimeAverageXP) {
                 components.add(index,
                     Component.literal("Average XP/Game: ").withColor(TextColor.AQUA.value)
                         .append(Component.literal("%,d".format(Galapagos.save.gameXP[game]!! / Galapagos.save.gamesPlayed[game]!!)).withColor(0xFFFFFF))
@@ -477,12 +477,12 @@ object XPInfo : ConfigurableFeature {
         }
 
         //whatever bro
-        if (Config.values::xpInfoNavigatorAlltimeAverageXP.get() || Config.values::xpInfoNavigatorTodayXP.get() || Config.values::xpInfoNavigatorTodayAverageXP.get()) {
+        if (Config.values.xpInfoNavigatorAlltimeAverageXP || Config.values.xpInfoNavigatorTodayXP || Config.values.xpInfoNavigatorTodayAverageXP) {
             components.add(index, Component.empty())
         }
 
         if (game == XPSource.PW_SOLO || game == XPSource.FISHING) return
-        if (!Config.values::xpInfoNavigatorViewHistoryEnabled.get()) return
+        if (!Config.values.xpInfoNavigatorViewHistoryEnabled) return
 
         var endIndex = components.indexOfFirst { it.string.contains("minecraft:") } // if you have f3+h on :P
         if (endIndex == -1) { endIndex = components.size - 1 } // if you dont !
@@ -530,7 +530,7 @@ object XPInfo : ConfigurableFeature {
 
     fun slotClick(slot: Slot, screen: ContainerScreen, input: ContainerInput, info: CallbackInfo, button: Int) {
         if (!enabled) return
-        if (!Config.values::xpInfoNavigatorViewHistoryEnabled.get()) return
+        if (!Config.values.xpInfoNavigatorViewHistoryEnabled) return
         if (input != ContainerInput.QUICK_MOVE) return
         if (button != 0) return
         if (!screen.title.string.contains("NAVIGATOR")) return

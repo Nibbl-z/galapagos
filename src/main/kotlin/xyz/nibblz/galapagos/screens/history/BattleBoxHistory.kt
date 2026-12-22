@@ -126,7 +126,7 @@ class BattleBoxHistory : BaseHistory() {
 
             val date = Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
+            val time = if (!Config.values.twentyFourHourTime) {
                 date.time.format(LocalTime.Format {
                     amPmHour(Padding.NONE)
                     char(':')

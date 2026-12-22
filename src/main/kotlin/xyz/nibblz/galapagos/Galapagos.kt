@@ -53,7 +53,7 @@ object Galapagos : ModInitializer {
 	override fun onInitialize() {
 		Config.handler.load()
 		features.forEach(Feature::init)
-		decimalFormat = DecimalFormat("#${if (Config.values::decimalPoints.get() > 0) "." else ""}${"#".repeat(Config.values::decimalPoints.get())}")
+		decimalFormat = DecimalFormat("#${if (Config.values.decimalPoints > 0) "." else ""}${"#".repeat(Config.values.decimalPoints)}")
 		ConstantIslandData.load()
 
 		ClientLifecycleEvents.CLIENT_STOPPING.register { onShutdown() }

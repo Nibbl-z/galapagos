@@ -35,7 +35,7 @@ class CoinHistory : LayoutScreen() {
             if (CoinTracking.filter[it.category] == false) return@forEach
 
             val date = Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-            val newDayDate = if (Config.values::startDayAtQuestRefresh.get())
+            val newDayDate = if (Config.values.startDayAtQuestRefresh)
                 Instant.fromEpochSeconds(it.timestamp - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC) else date
 
             if (previousDay != newDayDate.day) {
@@ -82,7 +82,7 @@ class CoinHistory : LayoutScreen() {
                 )
             )
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
+            val time = if (!Config.values.twentyFourHourTime) {
                 date.time.format(LocalTime.Format {
                     amPmHour(Padding.NONE)
                     char(':')

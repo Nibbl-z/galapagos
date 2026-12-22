@@ -124,48 +124,48 @@ object CrateChances: ConfigurableFeature {
 
         var index = 7
 
-        if (Config.values::showNewCosmeticChance.get()) {
+        if (Config.values.showNewCosmeticChance) {
             components.add(index, data[itemName]?.newCosmeticTooltip() ?: Component.empty())
             index++
         }
 
-        if (Config.values::showNewRepChance.get()) {
+        if (Config.values.showNewRepChance) {
             components.add(index, data[itemName]?.newRepTooltip() ?: Component.empty())
             index++
         }
 
-        if (Config.values::showTrophiesPerRoll.get()) {
+        if (Config.values.showTrophiesPerRoll) {
             components.add(index, data[itemName]?.trophiesPerRollTooltip() ?: Component.empty())
             index++
         }
 
-        if (Config.values::showMythicCoresPerRoll.get()) {
+        if (Config.values.showMythicCoresPerRoll) {
             components.add(index, data[itemName]?.mythicCoresPerRollTooltip() ?: Component.empty())
             index++
         }
 
-        if (Config.values::showArcaneCoresPerRoll.get()) {
+        if (Config.values.showArcaneCoresPerRoll) {
             components.add(index, data[itemName]?.arcaneCoresPerRollTooltip() ?: Component.empty())
             index++
         }
 
         val message = when(itemName) {
-            bestCosmeticChance.first -> if (Config.values::highlightBestCosmeticChance.get()) Triple(
+            bestCosmeticChance.first -> if (Config.values.highlightBestCosmeticChance) Triple(
                 "Best Standard Cosmetic Chance",
                 "_fonts/icon/star.png",
                 TextColor.YELLOW.value
             ) else null
-            bestRepChance.first -> if (Config.values::highlightBestRepChance.get()) Triple(
+            bestRepChance.first -> if (Config.values.highlightBestRepChance) Triple(
                 "Best Standard Rep Chance",
                 "_fonts/icon/emojis/star_purple.png",
                 0x9143f0
             ) else null
-            bestExclusiveCosmeticChance.first -> if (Config.values::highlightBestCosmeticChance.get()) Triple(
+            bestExclusiveCosmeticChance.first -> if (Config.values.highlightBestCosmeticChance) Triple(
                 "Best Exclusive Cosmetic Chance",
                 "_fonts/icon/star.png",
                 TextColor.YELLOW.value
             ) else null
-            bestExclusiveRepChance.first -> if (Config.values::highlightBestRepChance.get()) Triple(
+            bestExclusiveRepChance.first -> if (Config.values.highlightBestRepChance) Triple(
                 "Best Exclusive Rep Chance",
                 "_fonts/icon/emojis/star_purple.png",
                 0x9143f0
@@ -184,7 +184,7 @@ object CrateChances: ConfigurableFeature {
         if (!screen.title.string.contains("LOOT PREVIEW", true)) return
         if (currentCrate == null) return
 
-        data[currentCrate]?.render(graphics, x, y, w, Config.values::showNewCosmeticChance.get(), Config.values::showNewRepChance.get())
+        data[currentCrate]?.render(graphics, x, y, w, Config.values.showNewCosmeticChance, Config.values.showNewRepChance)
     }
 
     fun slotRender(graphics: GuiGraphicsExtractor, slot: Slot) {
@@ -198,9 +198,9 @@ object CrateChances: ConfigurableFeature {
         val crateData = data[itemName] ?: return
         var maxSprite: String? = null
 
-        if (crateData.newRepChance == 0.00 && Config.values::showMaxRepCrates.get())
+        if (crateData.newRepChance == 0.00 && Config.values.showMaxRepCrates)
             maxSprite = "textures/_fonts/icon/royal_reputation.png"
-        else if (crateData.newCosmeticChance == 0.00 && Config.values::showMaxCosmeticCrates.get())
+        else if (crateData.newCosmeticChance == 0.00 && Config.values.showMaxCosmeticCrates)
             maxSprite = "textures/_fonts/icon/trophy/purple.png"
 
         if (maxSprite != null) {
@@ -235,9 +235,9 @@ object CrateChances: ConfigurableFeature {
 
         var bestSprite: String? = null
 
-        if ((bestCosmeticChance.first == itemName || bestExclusiveCosmeticChance.first == itemName) && Config.values::highlightBestCosmeticChance.get())
+        if ((bestCosmeticChance.first == itemName || bestExclusiveCosmeticChance.first == itemName) && Config.values.highlightBestCosmeticChance)
             bestSprite = "textures/_fonts/icon/star.png"
-        else if ((bestRepChance.first == itemName || bestExclusiveRepChance.first == itemName) && Config.values::highlightBestRepChance.get())
+        else if ((bestRepChance.first == itemName || bestExclusiveRepChance.first == itemName) && Config.values.highlightBestRepChance)
             bestSprite = "textures/_fonts/icon/emojis/star_purple.png"
 
         if (bestSprite != null) {

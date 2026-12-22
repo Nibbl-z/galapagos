@@ -34,7 +34,7 @@ class TrophyHistory : LayoutScreen() {
             if (it.trophies == 0) return@forEach
 
             val date = Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-            val newDayDate = if (Config.values::startDayAtQuestRefresh.get())
+            val newDayDate = if (Config.values.startDayAtQuestRefresh)
                 Instant.fromEpochSeconds(it.timestamp + (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC) else date
 
             if (previousDay != newDayDate.day) {
@@ -45,15 +45,15 @@ class TrophyHistory : LayoutScreen() {
                 typeBreakdown = Label(Component.empty())
                 categoryBreakdown = Label(Component.empty())
 
-                if (Config.values::trophyTrackingShowTypeBreakdown.get()) {
+                if (Config.values.trophyTrackingShowTypeBreakdown) {
                     dayBreakdown.child(typeBreakdown.horizontalSizing(Sizing.fill()))
                 }
 
-                if (Config.values::trophyTrackingShowTypeBreakdown.get() && Config.values::trophyTrackingShowCategoryBreakdown.get()) {
+                if (Config.values.trophyTrackingShowTypeBreakdown && Config.values.trophyTrackingShowCategoryBreakdown) {
                     dayBreakdown.child(Box(Sizing.fill(), Sizing.fixed(1), ARGB.color(0.2f, 0x000000)))
                 }
 
-                if (Config.values::trophyTrackingShowCategoryBreakdown.get()) {
+                if (Config.values.trophyTrackingShowCategoryBreakdown) {
                     dayBreakdown.child(categoryBreakdown.horizontalSizing(Sizing.fill()))
                 }
 
@@ -173,7 +173,7 @@ class TrophyHistory : LayoutScreen() {
 
             changeContainer.child(sprite)
 
-            val time = if (!Config.values::twentyFourHourTime.get()) {
+            val time = if (!Config.values.twentyFourHourTime) {
                 date.time.format(LocalTime.Format {
                     amPmHour(Padding.NONE)
                     char(':')

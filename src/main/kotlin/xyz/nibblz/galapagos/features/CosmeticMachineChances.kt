@@ -201,7 +201,7 @@ object CosmeticMachineChances : ConfigurableFeature {
         if(item.itemName.string == "Basic Pull") {
             var index = 13
 
-            if (Config.values::detailedCosmeticMachineChances.get()) {
+            if (Config.values.detailedCosmeticMachineChances) {
                 list[7] = getModifiedChanceTooltip(Rarity.RARE, false)
                 list[8] = getModifiedChanceTooltip(Rarity.EPIC, false)
                 list[9] = getModifiedChanceTooltip(Rarity.LEGENDARY, false)
@@ -213,32 +213,38 @@ object CosmeticMachineChances : ConfigurableFeature {
                 index = 11
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get() || Config.values::showNewRepChancePerPull.get() || Config.values::showTrophiesPerPull.get() || Config.values::showMythicCoresPerPull.get() || Config.values::showArcaneCoresPerPull.get()) {
+            if(
+                Config.values.showNewCosmeticChancePerPull ||
+                Config.values.showNewRepChancePerPull ||
+                Config.values.showTrophiesPerPull ||
+                Config.values.showMythicCoresPerPull ||
+                Config.values.showArcaneCoresPerPull
+            ) {
                 list.add(index, Component.empty())
                 // is this the worlds WORST if statement?
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get()) {
+            if (Config.values.showNewCosmeticChancePerPull) {
                 list.add(index, basicData.newCosmeticTooltip())
                 index++
             }
 
-            if (Config.values::showNewRepChancePerPull.get()) {
+            if (Config.values.showNewRepChancePerPull) {
                 list.add(index, basicData.newRepTooltip())
                 index++
             }
 
-            if (Config.values::showTrophiesPerPull.get()) {
+            if (Config.values.showTrophiesPerPull) {
                 list.add(index, basicData.trophiesPerRollTooltip())
                 index++
             }
 
-            if (Config.values::showMythicCoresPerPull.get()) {
+            if (Config.values.showMythicCoresPerPull) {
                 list.add(index, basicData.mythicCoresPerRollTooltip())
                 index++
             }
 
-            if (Config.values::showArcaneCoresPerPull.get()) {
+            if (Config.values.showArcaneCoresPerPull) {
                 list.add(index, basicData.arcaneCoresPerRollTooltip())
             }
         }
@@ -246,7 +252,7 @@ object CosmeticMachineChances : ConfigurableFeature {
         if(item.itemName.string == "Ultimate Pull") {
             var index = 13
 
-            if (Config.values::detailedCosmeticMachineChances.get()) {
+            if (Config.values.detailedCosmeticMachineChances) {
                 list[5] = getModifiedChanceTooltip(Rarity.RARE, true)
                 list[6] = getModifiedChanceTooltip(Rarity.EPIC, true)
                 list[7] = getModifiedChanceTooltip(Rarity.LEGENDARY, true)
@@ -263,32 +269,32 @@ object CosmeticMachineChances : ConfigurableFeature {
                 index = 11
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get() || Config.values::showNewRepChancePerPull.get() || Config.values::showTrophiesPerPull.get() || Config.values::showMythicCoresPerPull.get() || Config.values::showArcaneCoresPerPull.get()) {
+            if (Config.values.showNewCosmeticChancePerPull || Config.values.showNewRepChancePerPull || Config.values.showTrophiesPerPull || Config.values.showMythicCoresPerPull || Config.values.showArcaneCoresPerPull) {
                 list.add(index, Component.empty())
                 // is this the worlds WORST if statement? (ultimate + reverb)
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get()) {
+            if (Config.values.showNewCosmeticChancePerPull) {
                 list.add(index, ultimateData.newCosmeticTooltip())
                 index++
             }
 
-            if (Config.values::showNewRepChancePerPull.get()) {
+            if (Config.values.showNewRepChancePerPull) {
                 list.add(index, ultimateData.newRepTooltip())
                 index++
             }
 
-            if (Config.values::showTrophiesPerPull.get()) {
+            if (Config.values.showTrophiesPerPull) {
                 list.add(index, ultimateData.trophiesPerRollTooltip())
                 index++
             }
 
-            if (Config.values::showMythicCoresPerPull.get()) {
+            if (Config.values.showMythicCoresPerPull) {
                 list.add(index, ultimateData.mythicCoresPerRollTooltip())
                 index++
             }
 
-            if (Config.values::showArcaneCoresPerPull.get()) {
+            if (Config.values.showArcaneCoresPerPull) {
                 list.add(index, ultimateData.arcaneCoresPerRollTooltip())
             }
         }
@@ -301,6 +307,6 @@ object CosmeticMachineChances : ConfigurableFeature {
 
         val data = if (isUltimate) ultimateData else basicData
 
-        data.render(graphics, x, y, w, Config.values::showNewCosmeticChancePerPull.get(), Config.values::showNewRepChancePerPull.get())
+        data.render(graphics, x, y, w, Config.values.showNewCosmeticChancePerPull, Config.values.showNewRepChancePerPull)
     }
 }

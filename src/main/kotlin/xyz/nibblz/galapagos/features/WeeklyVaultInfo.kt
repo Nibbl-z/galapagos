@@ -119,7 +119,7 @@ object WeeklyVaultInfo : ConfigurableFeature {
 
         progressIndex++
 
-        if (Config.values::weeklyVaultInfoShowTotalProgress.get()) {
+        if (Config.values.weeklyVaultInfoShowTotalProgress) {
             components.add(progressIndex,
                 mcciProgressBar(getTotalXP().toDouble() / getMaxXPNeeded().toDouble(), 10)
                     .append(Component.literal(" ${(getTotalXP().toDouble() / getMaxXPNeeded().toDouble() * 100.0).toInt()}%"))
@@ -137,7 +137,7 @@ object WeeklyVaultInfo : ConfigurableFeature {
             progressIndex++
         }
 
-        if (Config.values::weeklyVaultInfoShowNeededXPPerDay.get()) {
+        if (Config.values.weeklyVaultInfoShowNeededXPPerDay) {
             components.add(progressIndex,
                 Component.literal("~" + "%,d".format(getXpPerDay())).withColor(TextColor.WHITE.value)
                     .append(Component.literal(" XP needed per day").withColor(TextColor.GRAY.value))

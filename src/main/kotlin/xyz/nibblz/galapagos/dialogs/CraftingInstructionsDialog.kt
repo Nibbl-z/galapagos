@@ -151,13 +151,13 @@ class CraftingInstructionsDialog(x: Int, y: Int, val blueprint: CraftingInstruct
             }
         }
 
-        if (Config.values::craftingInstructionsShowGloop.get() || Config.values::craftingInstructionsShowCraftTime.get()) {
+        if (Config.values.craftingInstructionsShowGloop || Config.values.craftingInstructionsShowCraftTime) {
             +StringWidget(Component.literal(""), font)
         }
-        if (Config.values::craftingInstructionsShowGloop.get()) {
+        if (Config.values.craftingInstructionsShowGloop) {
             +StringWidget(Component.literal("Total Gloop: $gloop ").append(mcciTextureComponent("island_items/infinibag/material/gloop")), font)
         }
-        if (time > 0 && Config.values::craftingInstructionsShowCraftTime.get()) {
+        if (time > 0 && Config.values.craftingInstructionsShowCraftTime) {
             +StringWidget(Component.literal("Total Craft Time: ${formatTimeString((time * efficientFusion).toInt())} ").append(
                 Glyphs.getGlyphComponent("_fonts/icon/time.png")), font)
         }

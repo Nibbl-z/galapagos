@@ -266,7 +266,7 @@ object AverageIncome : ConfigurableFeature {
                 .append(Glyphs.getGlyphComponent("_fonts/icon/coin_small.png"))
         )
 
-        if (!isWeekly && Config.values::averageIncomeIncludeQuestScrolls.get()) {
+        if (!isWeekly && Config.values.averageIncomeIncludeQuestScrolls) {
             index++
             components.add(index,
                 Component.literal("Average Coins/Daily Quest + Scroll: ").withColor(0xfee761)
@@ -282,7 +282,7 @@ object AverageIncome : ConfigurableFeature {
             .append(Component.literal("%,d".format(averageIncome.toInt() * remaining)).withColor(0xFFFFFF))
             .append(Glyphs.getGlyphComponent("_fonts/icon/coin_small.png")))
 
-        if (!isWeekly && Config.values::averageIncomeIncludeQuestScrolls.get()) {
+        if (!isWeekly && Config.values.averageIncomeIncludeQuestScrolls) {
             index++
             components.add(index, Component.literal("Average Coins Remaining + Scrolls: ").withColor(0xfee761)
                 .append(Component.literal("%,d".format(averageIncome.toInt() * remaining + averageCoinsFromScrolls(remaining))).withColor(0xFFFFFF))
@@ -340,10 +340,10 @@ object AverageIncome : ConfigurableFeature {
     }
 
     fun handleOverallIncomeTooltip(components: MutableList<Component>) {
-        val dailyQuests = min(2 + (Galapagos.save.rank?.bonusQuests ?: 0) + (Galapagos.save.stylePerks[StylePerk.EXPANDED_DAILIES] ?: 0), Config.values::averageIncomeDailies.get())
-        val weeklyQuests = min(2 + (Galapagos.save.rank?.bonusQuests ?: 0) + (Galapagos.save.stylePerks[StylePerk.EXPANDED_WEEKLIES] ?: 0), Config.values::averageIncomeWeeklies.get())
-        val dailyClaims = min(7 + (Galapagos.save.stylePerks[StylePerk.EXPANDED_METER] ?: 0), Config.values::averageIncomeMeters.get())
-        val weeklyClaims = min((20 + (Galapagos.save.stylePerks[StylePerk.EXPANDED_VAULT] ?: 0) * 5), Config.values::averageIncomeVaultClaims.get())
+        val dailyQuests = min(2 + (Galapagos.save.rank?.bonusQuests ?: 0) + (Galapagos.save.stylePerks[StylePerk.EXPANDED_DAILIES] ?: 0), Config.values.averageIncomeDailies)
+        val weeklyQuests = min(2 + (Galapagos.save.rank?.bonusQuests ?: 0) + (Galapagos.save.stylePerks[StylePerk.EXPANDED_WEEKLIES] ?: 0), Config.values.averageIncomeWeeklies)
+        val dailyClaims = min(7 + (Galapagos.save.stylePerks[StylePerk.EXPANDED_METER] ?: 0), Config.values.averageIncomeMeters)
+        val weeklyClaims = min((20 + (Galapagos.save.stylePerks[StylePerk.EXPANDED_VAULT] ?: 0) * 5), Config.values.averageIncomeVaultClaims)
 
         val coinsPerDay = dailyQuests * averageDailyQuestIncome() + dailyClaims * averageDailyMeterIncome() + averageDailyChestIncome(loginStreak)
         val coinsPerWeek = coinsPerDay * 7 + weeklyQuests * averageWeeklyQuestIncome() + weeklyClaims * averageWeeklyVaultIncome(weeklyClaims)
@@ -362,7 +362,7 @@ object AverageIncome : ConfigurableFeature {
             .append(Component.literal("%,d".format(coinsPerDay.toInt())).withColor(0xFFFFFF))
             .append(Glyphs.getGlyphComponent("_fonts/icon/coin_small.png")))
 
-        if (Config.values::averageIncomeIncludeQuestScrolls.get()) {
+        if (Config.values.averageIncomeIncludeQuestScrolls) {
             index++
             components.add(index, Component.literal("Average Coins/Day + Scrolls: ").withColor(0xfee761)
                 .append(Component.literal("%,d".format(coinsPerDayWithScrolls.toInt())).withColor(0xFFFFFF))
@@ -374,7 +374,7 @@ object AverageIncome : ConfigurableFeature {
             .append(Component.literal("%,d".format(coinsPerWeek.toInt())).withColor(0xFFFFFF))
             .append(Glyphs.getGlyphComponent("_fonts/icon/coin_small.png")))
 
-        if (Config.values::averageIncomeIncludeQuestScrolls.get()) {
+        if (Config.values.averageIncomeIncludeQuestScrolls) {
             index++
             components.add(index, Component.literal("Average Coins/Week + Scrolls: ").withColor(0xfee761)
                 .append(Component.literal("%,d".format(coinsPerWeekWithScrolls.toInt())).withColor(0xFFFFFF))

@@ -65,7 +65,7 @@ object CraftingInstructions : ConfigurableFeature {
                 var component = Component.literal("Craft ${count}x ")
                     .append(material.getStyledComponent())
 
-                if (Config.values::craftingInstructionsShowCraftTime.get()) {
+                if (Config.values.craftingInstructionsShowCraftTime) {
                     component = component
                         .append(Component.literal(if (craftTime != 0) " [${formatTimeString((craftTime * efficientFusion).toInt())}]" else "")
                         .withColor(TextColor.GRAY.value))
@@ -80,7 +80,7 @@ object CraftingInstructions : ConfigurableFeature {
                     .append(material.getStyledComponent())
                     .append(Component.literal(" [${purchases}x purchase${if (purchases == 1) "" else "s"}").withColor(TextColor.GRAY.value))
 
-                if (Config.values::craftingInstructionsShowGloop.get()) {
+                if (Config.values.craftingInstructionsShowGloop) {
                     component = component
                         .append(Component.literal(", ${gloopForRawMaterial(material, count)} ").withColor(TextColor.GRAY.value))
                         .append(mcciTextureComponent("island_items/infinibag/material/gloop"))

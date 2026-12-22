@@ -151,14 +151,14 @@ object BlueprintAssemblerInfo : ConfigurableFeature {
 
         var yOffset = if (screen.title.string.contains("INFINIBAG")) 130 else 30
 
-        if (Config.values::assemblerInfoShowNewTrophies.get()) {
+        if (Config.values.assemblerInfoShowNewTrophies) {
             graphics.text(Minecraft.getInstance().font, Component.literal("New Cosmetic Trophies: $newCosmeticTrophies ").append(
                 Glyphs.getGlyphComponent("_fonts/icon/trophy/purple.png")), x + w + 2, y + yOffset, ARGB.opaque(0x66fc56), true)
 
             yOffset += 15
         }
 
-        if (Config.values::assemblerInfoShowNewRep.get()) {
+        if (Config.values.assemblerInfoShowNewRep) {
             graphics.text(Minecraft.getInstance().font, Component.literal("Royal Rep: $repTrophies ").append(
                 Glyphs.getGlyphComponent("_fonts/icon/royal_reputation.png")), x + w + 2, y + yOffset, ARGB.opaque(0x9143f0), true)
 
