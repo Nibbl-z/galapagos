@@ -7,9 +7,14 @@ import net.minecraft.resources.Identifier
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import xyz.nibblz.galapagos.config.Config
-import xyz.nibblz.galapagos.core.*
 import xyz.nibblz.galapagos.data.ConstantIslandData
 import xyz.nibblz.galapagos.features.*
+import xyz.nibblz.galapagos.features.core.DataCollection
+import xyz.nibblz.galapagos.features.core.GalapagosCommand
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.OOBE
+import xyz.nibblz.galapagos.features.core.PlayerData
+import xyz.nibblz.galapagos.features.core.Save
 import java.text.DecimalFormat
 
 object Galapagos : ModInitializer {
@@ -21,6 +26,7 @@ object Galapagos : ModInitializer {
 	var decimalFormat = DecimalFormat("#.###")
 
 	val features: List<Feature> = listOf(
+		// configurable
 		CoinTracking,
 		QuestTracking,
 		TrophyTracking,
@@ -33,10 +39,9 @@ object Galapagos : ModInitializer {
 		BlueprintAssemblerInfo,
 		WeeklyVaultInfo,
 		XPInfo,
-		EventFeatures
-	)
+		EventFeatures,
 
-	val coreFeatures: List<CoreFeature> = listOf(
+		// non-configurable
 		Save,
 		PlayerData,
 		OOBE,
@@ -45,16 +50,9 @@ object Galapagos : ModInitializer {
 		GameStateHandler
 	)
 
-	fun registerFeatures() {
-		features.forEach {
-			it.init()
-		}
-		coreFeatures.forEach { it.init() }
-	}
-
 	override fun onInitialize() {
 		Config.handler.load()
-		registerFeatures()
+		features.forEach(Feature::init)
 		decimalFormat = DecimalFormat("#${if (Config.values::decimalPoints.get() > 0) "." else ""}${"#".repeat(Config.values::decimalPoints.get())}")
 		ConstantIslandData.load()
 

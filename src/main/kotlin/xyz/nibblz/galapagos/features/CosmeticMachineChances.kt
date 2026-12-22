@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.features
 
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -19,7 +18,7 @@ import xyz.nibblz.galapagos.events.ContainerRenderEvent
 import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.util.Glyphs
 
-object CosmeticMachineChances : Feature {
+object CosmeticMachineChances : ConfigurableFeature {
     override val id: String = "cosmetic_machine_chances"
     override val name: String = "Cosmetic Machine Chances"
     override val description: List<Component> = listOf(

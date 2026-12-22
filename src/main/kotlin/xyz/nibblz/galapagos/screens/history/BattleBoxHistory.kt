@@ -12,7 +12,7 @@ import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
-import xyz.nibblz.galapagos.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.BattleBoxKit
 import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.features.XPInfo

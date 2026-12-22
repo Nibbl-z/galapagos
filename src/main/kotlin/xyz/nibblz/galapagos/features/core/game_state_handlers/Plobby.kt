@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 

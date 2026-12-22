@@ -6,7 +6,6 @@ import dev.isxander.yacl3.config.v2.api.SerialEntry
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder
 import dev.isxander.yacl3.dsl.*
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
+import xyz.nibblz.galapagos.features.ConfigurableFeature
 import java.text.DecimalFormat
 
 class Config {
@@ -245,24 +245,26 @@ class Config {
                     name(Component.literal("Features"))
                     tooltip(Component.literal("Toggles all functionality of individual features"))
 
-                    Galapagos.features.forEach { feature ->
-                        options.register(feature.id) {
-                            name(Component.literal(feature.name))
-                            description(
-                                OptionDescription.createBuilder()
-                                    .text(feature.description)
-                                    .image(
-                                        Identifier.fromNamespaceAndPath(
-                                            "galapagos",
-                                            "textures/config/${feature.image.path}"
-                                        ), feature.image.w, feature.image.h
-                                    )
-                                    .build()
-                            )
-                            controller(tickBox())
-                            binding(true, { feature.enabled }, { value -> feature.enabled = value })
+                    Galapagos.features
+                        .filterIsInstance<ConfigurableFeature>()
+                        .forEach { feature ->
+                            options.register(feature.id) {
+                                name(Component.literal(feature.name))
+                                description(
+                                    OptionDescription.createBuilder()
+                                        .text(feature.description)
+                                        .image(
+                                            Identifier.fromNamespaceAndPath(
+                                                "galapagos",
+                                                "textures/config/${feature.image.path}"
+                                            ), feature.image.w, feature.image.h
+                                        )
+                                        .build()
+                                )
+                                controller(tickBox())
+                                binding(true, { feature.enabled }, { value -> feature.enabled = value })
+                            }
                         }
-                    }
 
                     options.register("game_history_enabled") {
                         name(Component.literal("Game History"))

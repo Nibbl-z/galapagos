@@ -24,7 +24,7 @@ import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.findLore
 import kotlin.math.min
 
-object AverageIncome : Feature {
+object AverageIncome : ConfigurableFeature {
     override val id: String = "average_income"
     override val name: String = "Average Income"
     override val description: List<Component> = listOf(

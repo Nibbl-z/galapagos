@@ -19,7 +19,7 @@ import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.findLore
 
-object ExchangeUnitPrice : Feature {
+object ExchangeUnitPrice : ConfigurableFeature {
 
     override val id: String = "exchange_unit_price"
     override val name: String = "Island Exchange Unit Price"

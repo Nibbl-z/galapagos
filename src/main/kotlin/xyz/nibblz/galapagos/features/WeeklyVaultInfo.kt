@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.features
 
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
@@ -13,7 +12,7 @@ import xyz.nibblz.galapagos.events.ContainerOpenEvent
 import xyz.nibblz.galapagos.util.findLore
 import xyz.nibblz.galapagos.util.mcciProgressBar
 
-object WeeklyVaultInfo : Feature {
+object WeeklyVaultInfo : ConfigurableFeature {
     override val id: String = "weekly_vault_info"
     override val name: String = "Weekly Vault Info"
     override val description: List<Component> = listOf(

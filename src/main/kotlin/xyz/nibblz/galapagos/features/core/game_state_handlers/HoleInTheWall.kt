@@ -1,12 +1,12 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import com.noxcrew.noxesium.core.mcc.ClientboundMccStatisticPacket
 import net.minecraft.client.Minecraft
-import xyz.nibblz.galapagos.core.GameStateHandler
-import xyz.nibblz.galapagos.core.GameStateHandler.GameState
-import xyz.nibblz.galapagos.core.GameStateHandler.currentState
-import xyz.nibblz.galapagos.core.GameStateHandler.usernameRegex
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.GameStateHandler.GameState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.currentState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.usernameRegex
 import xyz.nibblz.galapagos.data.game.WallType
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.util.getScoreboardLines

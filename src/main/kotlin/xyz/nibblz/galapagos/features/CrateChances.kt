@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.features
 
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -17,7 +16,7 @@ import xyz.nibblz.galapagos.data.*
 import xyz.nibblz.galapagos.events.*
 import xyz.nibblz.galapagos.util.Glyphs
 
-object CrateChances: Feature {
+object CrateChances: ConfigurableFeature {
     override val id: String = "crate_chances"
     override val name: String = "Crate Chances"
     override val description: List<Component> = listOf(

@@ -5,7 +5,7 @@ import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
-import xyz.nibblz.galapagos.core.OOBE
+import xyz.nibblz.galapagos.features.core.OOBE
 import xyz.nibblz.galapagos.ui.*
 import java.net.URI
 

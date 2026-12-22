@@ -1,16 +1,17 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
-import xyz.nibblz.galapagos.core.GameStateHandler
-import xyz.nibblz.galapagos.core.GameStateHandler.GameState
-import xyz.nibblz.galapagos.core.GameStateHandler.currentState
-import xyz.nibblz.galapagos.core.GameStateHandler.usernameRegex
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.GameStateHandler.GameState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.currentState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.usernameRegex
 import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.util.getBossbarLines
 import kotlin.math.max
+import kotlin.text.get
 
 object SkyBattleSolo : Handler {
     val playerRegex = Regex("(?:(?<placement>\\d+)\\D+)?(?<kills>\\d)\\D*$")

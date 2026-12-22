@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -21,6 +21,7 @@ import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.data.*
 import xyz.nibblz.galapagos.events.*
 import xyz.nibblz.galapagos.features.CraftingInstructions
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.util.findLore
 import xyz.nibblz.galapagos.util.sendGalapagosChatMessage
@@ -29,8 +30,9 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlin.text.get
 
-object PlayerData : CoreFeature {
+object PlayerData : Feature {
     @Serializable
     data class APICosmeticData(
         val trophies: Int,

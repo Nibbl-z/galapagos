@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import com.noxcrew.noxesium.core.mcc.ClientboundMccServerPacket
@@ -14,6 +14,7 @@ import xyz.nibblz.galapagos.events.MCCGameStateEvent
 import xyz.nibblz.galapagos.events.MCCServerEvent
 import xyz.nibblz.galapagos.events.MCCStatisticEvent
 import xyz.nibblz.galapagos.events.SystemChatEvent
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.util.getHighest
 import xyz.nibblz.galapagos.util.getLowest
@@ -21,7 +22,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Clock
 
-object GameStateHandler : CoreFeature {
+object GameStateHandler : Feature {
     // shoutout to devcmb
     // tonight im gonna fall asleep to kotlin documentation
     @Serializable

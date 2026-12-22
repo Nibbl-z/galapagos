@@ -19,7 +19,7 @@ import xyz.nibblz.galapagos.util.Glyphs
 import java.util.*
 import kotlin.reflect.KMutableProperty0
 
-object BlueprintAssemblerInfo : Feature {
+object BlueprintAssemblerInfo : ConfigurableFeature {
     override val id: String = "blueprint_assembler_info"
     override val name: String = "Blueprint Assembler Info"
     override val description: List<Component> = listOf(

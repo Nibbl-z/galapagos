@@ -1,17 +1,18 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
-import xyz.nibblz.galapagos.core.GameStateHandler.BattleBoxPlayerState
-import xyz.nibblz.galapagos.core.GameStateHandler.GameState
-import xyz.nibblz.galapagos.core.GameStateHandler.currentState
-import xyz.nibblz.galapagos.core.GameStateHandler.usernameRegex
+import xyz.nibblz.galapagos.features.core.GameStateHandler.BattleBoxPlayerState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.GameState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.currentState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.usernameRegex
 import xyz.nibblz.galapagos.data.game.BattleBoxKit
 import xyz.nibblz.galapagos.data.game.BattleBoxRound
 import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.util.findScoreboardLines
+import kotlin.text.get
 
 object BattleBox : Handler {
     override fun handleGameStatePacket(packet: ClientboundMccGameStatePacket) {

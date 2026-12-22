@@ -3,7 +3,6 @@ package xyz.nibblz.galapagos.features
 import com.noxcrew.sheeplib.DialogContainer
 import com.noxcrew.sheeplib.dialog.Dialog
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.network.chat.Component
@@ -23,7 +22,7 @@ import xyz.nibblz.galapagos.events.*
 import xyz.nibblz.galapagos.util.*
 import kotlin.math.ceil
 
-object CraftingInstructions : Feature {
+object CraftingInstructions : ConfigurableFeature {
     override val id: String = "crafting_instructions"
     override val name: String = "Crafting Instructions"
     override val description: List<Component> = listOf(

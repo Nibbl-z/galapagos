@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
@@ -14,12 +14,13 @@ import net.minecraft.util.ARGB
 import net.minecraft.world.inventory.Slot
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.events.*
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.screens.Intro
 import xyz.nibblz.galapagos.util.onIsland
 import xyz.nibblz.galapagos.util.sendGalapagosChatMessage
 import kotlin.math.sin
 
-object OOBE : CoreFeature {
+object OOBE : Feature {
     override fun init() {
         if (Galapagos.save.finishedOOBE) return
 

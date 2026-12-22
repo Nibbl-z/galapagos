@@ -28,8 +28,8 @@ import net.minecraft.world.item.ItemStack
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
-import xyz.nibblz.galapagos.core.GameStateHandler
-import xyz.nibblz.galapagos.core.game_state_handlers.*
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.game_state_handlers.*
 import xyz.nibblz.galapagos.data.StarLevelGame
 import xyz.nibblz.galapagos.data.XP_TABLE
 import xyz.nibblz.galapagos.dialogs.XPInfoDialog
@@ -55,7 +55,7 @@ import kotlin.reflect.full.createInstance
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-object XPInfo : Feature {
+object XPInfo : ConfigurableFeature {
     override val id: String = "xp_info"
     override val name: String = "XP Info"
     override val description: List<Component> = listOf(
@@ -107,8 +107,8 @@ object XPInfo : Feature {
             listOf("dynaball"),
             "dynaball",
             "island_interface/game/dynaball/icon",
-            "Dynaball"
-            , StarLevelGame.DYNABALL
+            "Dynaball",
+            StarLevelGame.DYNABALL
         ),
         TGTTOS(listOf("tgttos"),
             "tgttos",
