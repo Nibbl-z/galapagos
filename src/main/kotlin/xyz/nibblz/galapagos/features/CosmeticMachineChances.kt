@@ -128,10 +128,10 @@ object CosmeticMachineChances : ConfigurableFeature {
                         chance = basicChance / cosmeticCounts[(Pair(it.rarity, it.tag))]!!,
                         isOwned = it.isOwned || blueprintOwned,
                         trophies = it.rarity.trophies,
-                        rep = it.getRep(),
-                        perDonation = it.repPerDonation(),
-                        mythicCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
-                        arcaneCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
+                        rep = it.rep,
+                        perDonation = it.repPerDonation,
+                        mythicCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
+                        arcaneCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
                     )
                 } else Galapagos.logger.warn("Failed to get basic pull chance for ${it.name}")
             }
@@ -144,10 +144,10 @@ object CosmeticMachineChances : ConfigurableFeature {
                         chance = ultimateChance / cosmeticCounts[(Pair(it.rarity, it.tag))]!!,
                         isOwned = it.isOwned || blueprintOwned,
                         trophies = it.rarity.trophies,
-                        rep = it.getRep(),
-                        perDonation = it.repPerDonation(),
-                        mythicCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
-                        arcaneCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
+                        rep = it.rep,
+                        perDonation = it.repPerDonation,
+                        mythicCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
+                        arcaneCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
                     )
                 } else Galapagos.logger.warn("Failed to get ultimate pull chance for ${it.name}")
             }
@@ -225,27 +225,27 @@ object CosmeticMachineChances : ConfigurableFeature {
             }
 
             if (Config.values.showNewCosmeticChancePerPull) {
-                list.add(index, basicData.newCosmeticTooltip())
+                list.add(index, basicData.newCosmeticTooltip)
                 index++
             }
 
             if (Config.values.showNewRepChancePerPull) {
-                list.add(index, basicData.newRepTooltip())
+                list.add(index, basicData.newRepTooltip)
                 index++
             }
 
             if (Config.values.showTrophiesPerPull) {
-                list.add(index, basicData.trophiesPerRollTooltip())
+                list.add(index, basicData.trophiesPerRollTooltip)
                 index++
             }
 
             if (Config.values.showMythicCoresPerPull) {
-                list.add(index, basicData.mythicCoresPerRollTooltip())
+                list.add(index, basicData.mythicCoresPerRollTooltip)
                 index++
             }
 
             if (Config.values.showArcaneCoresPerPull) {
-                list.add(index, basicData.arcaneCoresPerRollTooltip())
+                list.add(index, basicData.arcaneCoresPerRollTooltip)
             }
         }
 
@@ -275,27 +275,27 @@ object CosmeticMachineChances : ConfigurableFeature {
             }
 
             if (Config.values.showNewCosmeticChancePerPull) {
-                list.add(index, ultimateData.newCosmeticTooltip())
+                list.add(index, ultimateData.newCosmeticTooltip)
                 index++
             }
 
             if (Config.values.showNewRepChancePerPull) {
-                list.add(index, ultimateData.newRepTooltip())
+                list.add(index, ultimateData.newRepTooltip)
                 index++
             }
 
             if (Config.values.showTrophiesPerPull) {
-                list.add(index, ultimateData.trophiesPerRollTooltip())
+                list.add(index, ultimateData.trophiesPerRollTooltip)
                 index++
             }
 
             if (Config.values.showMythicCoresPerPull) {
-                list.add(index, ultimateData.mythicCoresPerRollTooltip())
+                list.add(index, ultimateData.mythicCoresPerRollTooltip)
                 index++
             }
 
             if (Config.values.showArcaneCoresPerPull) {
-                list.add(index, ultimateData.arcaneCoresPerRollTooltip())
+                list.add(index, ultimateData.arcaneCoresPerRollTooltip)
             }
         }
     }

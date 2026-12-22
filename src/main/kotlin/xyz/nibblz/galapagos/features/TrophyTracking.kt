@@ -363,7 +363,7 @@ object TrophyTracking : ConfigurableFeature {
         val repTrophyGain = TrophyGain(
             type = TrophyType.STYLE,
             source = TrophySource.ROYAL_REPUTATION,
-            trophies = cosmetic.repPerDonation() * count,
+            trophies = cosmetic.repPerDonation * count,
             timestamp = Clock.System.now().epochSeconds,
             data = cosmetic.name,
             dataCount = count

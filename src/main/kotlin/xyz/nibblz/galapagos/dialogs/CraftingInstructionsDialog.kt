@@ -60,7 +60,7 @@ class CraftingInstructionsDialog(x: Int, y: Int, val blueprint: CraftingInstruct
         time = 0
 
         requirements.forEach { req ->
-            val material = materialFromName(req.first) ?: return@forEach
+            val material = Material.fromName(req.first) ?: return@forEach
             val count = req.second
             val saveMaterial = tempInfinibag[material.label]
 
@@ -128,7 +128,7 @@ class CraftingInstructionsDialog(x: Int, y: Int, val blueprint: CraftingInstruct
             instructionList.forEach craftCheck@ {
                 if (it.type != InstructionType.CRAFT) return@craftCheck
 
-                time += (craftingDuration[it.material] ?: 0) * it.count
+                time += (it.material.craftingDuration?.inWholeSeconds?.toInt() ?: 0) * it.count
             }
         }
 

@@ -14,8 +14,8 @@ import net.minecraft.network.chat.TextColor
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.data.FACTION_XP_PER_LEVEL
+import xyz.nibblz.galapagos.data.StarLevel
 import xyz.nibblz.galapagos.data.getFactionLevelAndProgress
-import xyz.nibblz.galapagos.data.getStarLevelEvolution
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.features.XPInfo.todayXP
 import xyz.nibblz.galapagos.features.XPInfo.totalXPToday
@@ -129,7 +129,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
                 if (!Config.values.xpInfoWindowCompact) {
                     append(Component.literal("${XPInfo.currentStarLevelGame!!.label}: "))
                 }
-                append(Glyphs.getGlyphComponent(getStarLevelEvolution(starLevel).getSprite() + ".png"))
+                append(Glyphs.getGlyphComponent(StarLevel.getEvolution(starLevel).getSprite() + ".png"))
                 append(Component.literal("${starLevel}, "))
 
                 val requiredXPText = if (!Config.values.xpInfoWindowCompact) "%,d".format(3000) else intToShortenedNumber(3000)

@@ -59,7 +59,7 @@ object CraftingInstructions : ConfigurableFeature {
     fun Instruction.getComponent(): Component {
         return when(type) {
             InstructionType.CRAFT -> {
-                val craftTime = (craftingDuration[material] ?: 0) * count
+                val craftTime = (material.craftingDuration?.inWholeSeconds?.toInt() ?: 0) * count
                 val efficientFusion = 1.0 - (Galapagos.save.stylePerks[StylePerk.EFFICIENT_FUSION]!! * 0.05)
 
                 var component = Component.literal("Craft ${count}x ")
@@ -191,7 +191,7 @@ object CraftingInstructions : ConfigurableFeature {
         ), stylePerk)
 
         dialog.requirements = requirements.sortedByDescending {
-            val material = materialFromName(it.first) ?: throw IllegalStateException("Crafting recipe calls for ${it.first}, which is not a valid material")
+            val material = Material.fromName(it.first) ?: throw IllegalStateException("Crafting recipe calls for ${it.first}, which is not a valid material")
             material.rarity.ordinal
         }
 
@@ -374,8 +374,8 @@ object CraftingInstructions : ConfigurableFeature {
         val crafts: HashMap<Material, Int> = hashMapOf()
 
         Rarity.entries.forEach {
-            purchases[shardFromRarity(it)] = 0
-            crafts[shardFromRarity(it)] = 0
+            purchases[Material.shardFromRarity(it)] = 0
+            crafts[Material.shardFromRarity(it)] = 0
         }
 
         val lowerRarity = requiredShard.rarity.ordinal - 1
@@ -389,8 +389,8 @@ object CraftingInstructions : ConfigurableFeature {
             var mustPurchase = false
 
             while(true) {
-                val shard = shardFromRarity(Rarity.entries[currentRarity])
-                val shardAbove = shardFromRarity(Rarity.entries[(currentRarity + 1).coerceIn(0..5)])
+                val shard = Material.shardFromRarity(Rarity.entries[currentRarity])
+                val shardAbove = Material.shardFromRarity(Rarity.entries[(currentRarity + 1).coerceIn(0..5)])
                 //Galapagos.logger.info("${shard} ${shardAbove} ${currentRarity}")
                 val item = tempInfinibag[shard.label]!!
                 val itemAbove = tempInfinibag[shardAbove.label]!!
@@ -458,7 +458,7 @@ object CraftingInstructions : ConfigurableFeature {
        // Galapagos.logger.info("--- END POWER SHARD INFO ---")
 
         Rarity.entries.forEach {
-            val shard = shardFromRarity(it)
+            val shard = Material.shardFromRarity(it)
 
             if (crafts[shard]!! > 0) instructions.add(Instruction(
                 type = InstructionType.CRAFT,

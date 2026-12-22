@@ -124,23 +124,23 @@ object BlueprintAssemblerInfo : ConfigurableFeature {
             }
 
             if (owned && cosmetic.donations != cosmetic.tag.maxDonations) {
-                repTrophies += cosmetic.repPerDonation()
+                repTrophies += cosmetic.repPerDonation
                 donations++
             }
 
             if (!owned) return@repeat
-            directCores[cosmetic.tag.core] = directCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge()
-            directCores[cosmetic.tag.bonusCore] = directCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge()
+            directCores[cosmetic.tag.core] = directCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge
+            directCores[cosmetic.tag.bonusCore] = directCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge
 
-            convertedCores[cosmetic.tag.core] = convertedCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge()
-            convertedCores[cosmetic.tag.bonusCore] = convertedCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge()
+            convertedCores[cosmetic.tag.core] = convertedCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge
+            convertedCores[cosmetic.tag.bonusCore] = convertedCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge
 
-            convertedCores.forEach coreConversion@{ (core, _) ->
-                val coreConversion = coreConversions[cosmetic.tag.core to core]
-                if (coreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + coreConversion * cosmetic.coresPerScavenge()
+            convertedCores.forEach { (core, _) ->
+                val coreConversion = cosmetic.tag.core.conversion[core]
+                if (coreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + coreConversion * cosmetic.coresPerScavenge
 
-                val bonusCoreConversion = coreConversions[cosmetic.tag.bonusCore to core]
-                if (bonusCoreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + bonusCoreConversion * cosmetic.bonusCoresPerScavenge()
+                val bonusCoreConversion = cosmetic.tag.bonusCore.conversion[core]
+                if (bonusCoreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + bonusCoreConversion * cosmetic.bonusCoresPerScavenge
             }
         }
     }

@@ -72,10 +72,10 @@ object CrateChances: ConfigurableFeature {
                     chance = it.chance,
                     isOwned = savedCosmetic.isOwned || blueprintOwned,
                     trophies = savedCosmetic.rarity.trophies,
-                    rep = savedCosmetic.getRep(),
-                    perDonation = savedCosmetic.repPerDonation(),
-                    mythicCores = savedCosmetic.bonusCoresPerScavenge() * if (savedCosmetic.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
-                    arcaneCores = savedCosmetic.bonusCoresPerScavenge() * if (savedCosmetic.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
+                    rep = savedCosmetic.rep,
+                    perDonation = savedCosmetic.repPerDonation,
+                    mythicCores = savedCosmetic.bonusCoresPerScavenge * if (savedCosmetic.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
+                    arcaneCores = savedCosmetic.bonusCoresPerScavenge * if (savedCosmetic.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
                 )
 
                 lootPreviewCosmetics.add(lootPreviewCosmetic)
@@ -125,27 +125,27 @@ object CrateChances: ConfigurableFeature {
         var index = 7
 
         if (Config.values.showNewCosmeticChance) {
-            components.add(index, data[itemName]?.newCosmeticTooltip() ?: Component.empty())
+            components.add(index, data[itemName]?.newCosmeticTooltip ?: Component.empty())
             index++
         }
 
         if (Config.values.showNewRepChance) {
-            components.add(index, data[itemName]?.newRepTooltip() ?: Component.empty())
+            components.add(index, data[itemName]?.newRepTooltip ?: Component.empty())
             index++
         }
 
         if (Config.values.showTrophiesPerRoll) {
-            components.add(index, data[itemName]?.trophiesPerRollTooltip() ?: Component.empty())
+            components.add(index, data[itemName]?.trophiesPerRollTooltip ?: Component.empty())
             index++
         }
 
         if (Config.values.showMythicCoresPerRoll) {
-            components.add(index, data[itemName]?.mythicCoresPerRollTooltip() ?: Component.empty())
+            components.add(index, data[itemName]?.mythicCoresPerRollTooltip ?: Component.empty())
             index++
         }
 
         if (Config.values.showArcaneCoresPerRoll) {
-            components.add(index, data[itemName]?.arcaneCoresPerRollTooltip() ?: Component.empty())
+            components.add(index, data[itemName]?.arcaneCoresPerRollTooltip ?: Component.empty())
             index++
         }
 
