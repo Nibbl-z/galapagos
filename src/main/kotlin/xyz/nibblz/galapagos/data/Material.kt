@@ -3,6 +3,9 @@ package xyz.nibblz.galapagos.data
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import xyz.nibblz.galapagos.util.mcciTextureComponent
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 enum class MaterialType {
     NONE,
@@ -14,7 +17,15 @@ enum class MaterialType {
     ARCANE_ANVIL
 }
 
-enum class Material(val label: String, val type: MaterialType, val rarity: Rarity, val spriteName: String, val marketPrice: Int? = null, val marketCount: Int? = null) {
+enum class Material(
+    val label: String,
+    val type: MaterialType,
+    val rarity: Rarity,
+    val spriteName: String,
+    val marketPrice: Int? = null,
+    val marketCount: Int? = null,
+    val craftingDuration: Duration? = null,
+) {
     FOGGY_CRYSTAL("Foggy Crystal", MaterialType.NONE, Rarity.COMMON, "magical_common", 4, 10),
     IRON_BOLT("Iron Bolt", MaterialType.NONE, Rarity.COMMON, "mechanical_common", 4, 10),
     PALE_BLOOM("Pale Bloom", MaterialType.NONE, Rarity.COMMON, "nature_common", 4, 10),
@@ -41,19 +52,19 @@ enum class Material(val label: String, val type: MaterialType, val rarity: Rarit
     BOTTLED_SUNRISE("Bottled Sunrise", MaterialType.NONE, Rarity.LEGENDARY, "oceanic_legendary",12,  1),
 
     COMMON_POWER_SHARD("Common Power Shard", MaterialType.POWER_SHARD, Rarity.COMMON, "power_shard_common", 3, 1),
-    UNCOMMON_POWER_SHARD("Uncommon Power Shard", MaterialType.POWER_SHARD, Rarity.UNCOMMON, "power_shard_uncommon", 6, 1),
-    RARE_POWER_SHARD("Rare Power Shard", MaterialType.POWER_SHARD, Rarity.RARE, "power_shard_rare", 12, 1),
-    EPIC_POWER_SHARD("Epic Power Shard", MaterialType.POWER_SHARD, Rarity.EPIC, "power_shard_epic", 24, 1),
-    LEGENDARY_POWER_SHARD("Legendary Power Shard", MaterialType.POWER_SHARD, Rarity.LEGENDARY, "power_shard_legendary", 48, 1),
-    MYTHIC_POWER_SHARD("Mythic Power Shard", MaterialType.POWER_SHARD, Rarity.MYTHIC, "power_shard_mythic"),
+    UNCOMMON_POWER_SHARD("Uncommon Power Shard", MaterialType.POWER_SHARD, Rarity.UNCOMMON, "power_shard_uncommon", 6, 1, 30.minutes),
+    RARE_POWER_SHARD("Rare Power Shard", MaterialType.POWER_SHARD, Rarity.RARE, "power_shard_rare", 12, 1, 1.hours),
+    EPIC_POWER_SHARD("Epic Power Shard", MaterialType.POWER_SHARD, Rarity.EPIC, "power_shard_epic", 24, 1, 3.hours),
+    LEGENDARY_POWER_SHARD("Legendary Power Shard", MaterialType.POWER_SHARD, Rarity.LEGENDARY, "power_shard_legendary", 48, 1, 6.hours),
+    MYTHIC_POWER_SHARD("Mythic Power Shard", MaterialType.POWER_SHARD, Rarity.MYTHIC, "power_shard_mythic", craftingDuration = 12.hours),
 
-    COMMON_MATERIAL_CLUSTER("Common Material Cluster", MaterialType.CLUSTER, Rarity.COMMON, "cluster_common"),
-    UNCOMMON_MATERIAL_CLUSTER("Uncommon Material Cluster", MaterialType.CLUSTER, Rarity.UNCOMMON, "cluster_uncommon"),
-    RARE_MATERIAL_CLUSTER("Rare Material Cluster", MaterialType.CLUSTER, Rarity.RARE, "cluster_rare"),
-    EPIC_MATERIAL_CLUSTER("Epic Material Cluster", MaterialType.CLUSTER, Rarity.EPIC, "cluster_epic"),
-    LEGENDARY_MATERIAL_CLUSTER("Legendary Material Cluster", MaterialType.CLUSTER, Rarity.LEGENDARY, "cluster_legendary"),
+    COMMON_MATERIAL_CLUSTER("Common Material Cluster", MaterialType.CLUSTER, Rarity.COMMON, "cluster_common", craftingDuration = 10.minutes),
+    UNCOMMON_MATERIAL_CLUSTER("Uncommon Material Cluster", MaterialType.CLUSTER, Rarity.UNCOMMON, "cluster_uncommon", craftingDuration = 30.minutes),
+    RARE_MATERIAL_CLUSTER("Rare Material Cluster", MaterialType.CLUSTER, Rarity.RARE, "cluster_rare", craftingDuration = 1.hours),
+    EPIC_MATERIAL_CLUSTER("Epic Material Cluster", MaterialType.CLUSTER, Rarity.EPIC, "cluster_epic", craftingDuration = 3.hours),
+    LEGENDARY_MATERIAL_CLUSTER("Legendary Material Cluster", MaterialType.CLUSTER, Rarity.LEGENDARY, "cluster_legendary", craftingDuration = 6.hours),
 
-    MATERIAL_SINGULARITY("Material Singularity", MaterialType.SINGULARITY, Rarity.MYTHIC, "material_singularity", 900, 1),
+    MATERIAL_SINGULARITY("Material Singularity", MaterialType.SINGULARITY, Rarity.MYTHIC, "material_singularity", 900, 1, 24.hours),
     STYLE_SOUL("Style Soul", MaterialType.STYLE_SOUL, Rarity.MYTHIC, "style_soul"),
     ARCANE_ANVIL("Arcane Anvil", MaterialType.ARCANE_ANVIL, Rarity.MYTHIC, "arcane_anvil"),
 
@@ -78,30 +89,15 @@ enum class Material(val label: String, val type: MaterialType, val rarity: Rarit
         return mcciTextureComponent(this.getSpriteLocation())
             .append(Component.literal(" ${this.label}").withColor(this.rarity.color))
     }
+
+    companion object {
+        fun fromName(label: String): Material? =
+            entries.find { it.label.equals(label, true) }
+
+        fun shardFromRarity(rarity: Rarity): Material =
+            entries.find { it.type == MaterialType.POWER_SHARD && it.rarity == rarity }!!
+    }
 }
-
-fun materialFromName(label: String): Material? {
-    return Material.entries.find { it.label == label }
-}
-
-fun shardFromRarity(rarity: Rarity): Material {
-    return Material.entries.find { it.type == MaterialType.POWER_SHARD && it.rarity == rarity }!!
-}
-
-val craftingDuration: Map<Material, Int> = mapOf(
-    Material.COMMON_MATERIAL_CLUSTER to 10*60,
-    Material.UNCOMMON_MATERIAL_CLUSTER to 30*60,
-    Material.RARE_MATERIAL_CLUSTER to 60*60,
-    Material.EPIC_MATERIAL_CLUSTER to 180*60,
-    Material.LEGENDARY_MATERIAL_CLUSTER to 360*60,
-    Material.MATERIAL_SINGULARITY to 24*60*60,
-
-    Material.UNCOMMON_POWER_SHARD to 30*60,
-    Material.RARE_POWER_SHARD to 60*60,
-    Material.EPIC_POWER_SHARD to 180*60,
-    Material.LEGENDARY_POWER_SHARD to 360*60,
-    Material.MYTHIC_POWER_SHARD to 720*60
-)
 
 val recipes: Map<Material, List<Pair<Material, Int>>> = mapOf(
     // shard recipes

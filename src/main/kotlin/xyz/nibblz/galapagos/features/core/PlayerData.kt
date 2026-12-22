@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -21,6 +21,7 @@ import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.data.*
 import xyz.nibblz.galapagos.events.*
 import xyz.nibblz.galapagos.features.CraftingInstructions
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.util.findLore
 import xyz.nibblz.galapagos.util.sendGalapagosChatMessage
@@ -29,8 +30,9 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlin.text.get
 
-object PlayerData : CoreFeature {
+object PlayerData : Feature {
     @Serializable
     data class APICosmeticData(
         val trophies: Int,
@@ -140,7 +142,7 @@ object PlayerData : CoreFeature {
             }
         """.trimIndent().replace("\n", "\\n")
 
-        val request = if (Config.values::usePersonalApiKey.get()) {
+        val request = if (Config.values.usePersonalApiKey) {
             HttpRequest.newBuilder()
                 .uri(URI.create("https://api.mccisland.net/graphql"))
                 .POST(HttpRequest.BodyPublishers.ofString("{\"query\" : \"$graphQL\"}"))
@@ -161,7 +163,7 @@ object PlayerData : CoreFeature {
             client?.send(request, HttpResponse.BodyHandlers.ofString()) ?: return false
         } catch(exception: Exception) {
             sendGalapagosChatMessage(
-                Component.literal("${if (Config.values::usePersonalApiKey.get()) "MCCI's API" else "Custom API endpoint"} appears to be down. Try again later, and check logs for more information.")
+                Component.literal("${if (Config.values.usePersonalApiKey) "MCCI's API" else "Custom API endpoint"} appears to be down. Try again later, and check logs for more information.")
                     .withColor(TextColor.RED.value)
             )
             Galapagos.logger.error("API request error: ${exception.message}, ${exception.cause}")
@@ -172,7 +174,7 @@ object PlayerData : CoreFeature {
             Json.parseToJsonElement(response.body()).jsonObject
         } catch(exception: Exception) {
             sendGalapagosChatMessage(
-                Component.literal("${if (Config.values::usePersonalApiKey.get()) "MCCI's API" else "Custom API endpoint"} appears to be down. Try again later, and check logs for more information.")
+                Component.literal("${if (Config.values.usePersonalApiKey) "MCCI's API" else "Custom API endpoint"} appears to be down. Try again later, and check logs for more information.")
                     .withColor(TextColor.RED.value)
             )
             Galapagos.logger.error("API request error: ${exception.message}, ${exception.cause}")
@@ -182,7 +184,7 @@ object PlayerData : CoreFeature {
         //Galapagos.logger.info(jsonElement.toString())
 
         if (jsonElement["message"]?.jsonPrimitive?.content == "Unauthorized" || jsonElement["message"]?.jsonPrimitive?.content?.contains("No API key") == true) {
-            if (!Config.values::usePersonalApiKey.get()) {
+            if (!Config.values.usePersonalApiKey) {
                 sendGalapagosChatMessage(
                     Component.literal("Something went wrong when fetching the custom endpoint. Please report this issue to the developers!")
                         .withColor(TextColor.RED.value)

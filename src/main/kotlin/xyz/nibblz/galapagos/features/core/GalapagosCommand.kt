@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.IntegerArgumentType
@@ -12,6 +12,7 @@ import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.data.Item
 import xyz.nibblz.galapagos.dialogs.XPInfoDialog
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.screens.*
 import xyz.nibblz.galapagos.screens.history.BattleBoxArenaHistory
@@ -22,7 +23,7 @@ import xyz.nibblz.galapagos.util.getBossbarLines
 import xyz.nibblz.galapagos.util.getScoreboardLines
 import xyz.nibblz.galapagos.util.sendGalapagosChatMessage
 
-object GalapagosCommand : CoreFeature {
+object GalapagosCommand : Feature {
     override fun init() {
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ -> register(dispatcher) }
     }

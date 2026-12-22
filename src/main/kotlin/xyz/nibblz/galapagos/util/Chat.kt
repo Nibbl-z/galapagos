@@ -1,6 +1,5 @@
 package xyz.nibblz.galapagos.util
 
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FontDescription

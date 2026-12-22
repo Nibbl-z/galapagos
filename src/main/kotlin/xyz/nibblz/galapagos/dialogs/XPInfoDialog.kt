@@ -14,8 +14,8 @@ import net.minecraft.network.chat.TextColor
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.data.FACTION_XP_PER_LEVEL
+import xyz.nibblz.galapagos.data.StarLevel
 import xyz.nibblz.galapagos.data.getFactionLevelAndProgress
-import xyz.nibblz.galapagos.data.getStarLevelEvolution
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.features.XPInfo.todayXP
 import xyz.nibblz.galapagos.features.XPInfo.totalXPToday
@@ -25,15 +25,6 @@ import xyz.nibblz.galapagos.util.mcciProgressBar
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 
 class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
-    fun shouldDisplay(displayType: Config.XPInfoDisplay): Boolean {
-        return when(displayType) {
-            Config.XPInfoDisplay.DISABLED -> false
-            Config.XPInfoDisplay.ENABLED -> true
-            Config.XPInfoDisplay.ENABLED_LOBBY -> XPInfo.inLobby
-            Config.XPInfoDisplay.ENABLED_GAMES -> !XPInfo.inLobby
-        }
-    }
-
     fun createMeterComponent(claimable: XPInfo.Claimable, name: String, sprite: String): Component {
         return createMeterComponent(claimable.completed, claimable.total, claimable.currentXP, claimable.requiredXP, name, sprite)
     }
@@ -42,24 +33,24 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
         return with(Component.empty()) {
             append(mcciTextureComponent(sprite))
             append(Component.literal(" "))
-            if (!Config.values::xpInfoWindowCompact.get()) {
+            if (!Config.values.xpInfoWindowCompact) {
                 append(Component.literal("$name: ").withColor(TextColor.GRAY.value))
             }
 
             append(Component.literal("$completed").withColor(TextColor.WHITE.value))
             append(Component.literal("/$total, ").withColor(TextColor.DARK_GRAY.value))
 
-            val requiredXPText = if (!Config.values::xpInfoWindowCompact.get()) "%,d".format(requiredXP) else intToShortenedNumber(requiredXP)
+            val requiredXPText = if (!Config.values.xpInfoWindowCompact) "%,d".format(requiredXP) else intToShortenedNumber(requiredXP)
             append(Component.literal("%,d".format(currentXP)).withColor(TextColor.WHITE.value))
             append(Component.literal("/${requiredXPText}").withColor(TextColor.DARK_GRAY.value))
 
-            if (!Config.values::xpInfoWindowCompact.get()) {
+            if (!Config.values.xpInfoWindowCompact) {
                 append(Component.literal(" XP").withColor(TextColor.GRAY.value))
                 append(Component.literal("\n"))
             } else {
                 append(Component.literal(" "))
             }
-            append(mcciProgressBar(currentXP.toDouble() / requiredXP.toDouble(), if (!Config.values::xpInfoWindowCompact.get()) 5 else 3))
+            append(mcciProgressBar(currentXP.toDouble() / requiredXP.toDouble(), if (!Config.values.xpInfoWindowCompact) 5 else 3))
             append(Component.literal(" ${((currentXP.toDouble() / requiredXP.toDouble() * 100.0).toInt())}%"))
         }
     }
@@ -67,11 +58,11 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
     override fun layout() = linear(LinearLayout.Orientation.VERTICAL) {
         val font = Minecraft.getInstance().font
 
-        if (shouldDisplay(Config.values::xpInfoTodaysXP.get())) {
+        if (Config.values.xpInfoTodaysXP.shouldDisplay()) {
             +StringWidget(Component.literal("Today's XP: ${"%,d".format(totalXPToday)}"), font)
         }
 
-        if (shouldDisplay(Config.values::xpInfoGameXP.get())) {
+        if (Config.values.xpInfoGameXP.shouldDisplay()) {
             if (!XPInfo.dialogShowBreakdown) {
                 XPInfo.currentGames.forEach {
                     +StringWidget(Component.empty()
@@ -105,7 +96,7 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             else -> "island_interface/quest_log/daily/daily_meter_0"
         }
 
-        if (shouldDisplay(Config.values::xpInfoDailyMeter.get()) && !(Config.values::xpInfoDisableDailyMeterIfMax.get() && meterSprite == "island_interface/quest_log/quest_complete")) {
+        if (Config.values.xpInfoDailyMeter.shouldDisplay() && !(Config.values.xpInfoDisableDailyMeterIfMax && meterSprite == "island_interface/quest_log/quest_complete")) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.dailyMeter, "Daily Meter", meterSprite))
         }
 
@@ -115,43 +106,43 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
             else -> "island_interface/quest_log/meters/daily_vault_partly_full"
         }
 
-        if (shouldDisplay(Config.values::xpInfoWeeklyVault.get()) && !(Config.values::xpInfoDisableWeeklyVaultIfMax.get() && vaultSprite == "island_interface/quest_log/meters/daily_vault_full")) {
+        if (Config.values.xpInfoWeeklyVault.shouldDisplay() && !(Config.values.xpInfoDisableWeeklyVaultIfMax && vaultSprite == "island_interface/quest_log/meters/daily_vault_full")) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.weeklyVault, "Weekly Vault", vaultSprite))
         }
 
-        if ((XPInfo.seaMonstersActive && shouldDisplay(Config.values::xpInfoSeaMonstersEnergyMeter.get()))
+        if ((XPInfo.seaMonstersActive && Config.values.xpInfoSeaMonstersEnergyMeter.shouldDisplay())
             && !(
-                Config.values::xpInfoDisableSeaMonstersEnergyMeterIfMax.get()
+                Config.values.xpInfoDisableSeaMonstersEnergyMeterIfMax
                 && XPInfo.seaMonstersEnergyMeter.completed == XPInfo.seaMonstersEnergyMeter.total
             )
         ) {
             +TextWidgets.multiLine(createMeterComponent(XPInfo.seaMonstersEnergyMeter, "Energy Meter", "island_interface/navigator/sea_monster_event"))
         }
 
-        if (XPInfo.currentStarLevelGame != null && shouldDisplay(Config.values::xpInfoStarLevel.get())) {
+        if (XPInfo.currentStarLevelGame != null && Config.values.xpInfoStarLevel.shouldDisplay()) {
             val starLevel = Galapagos.save.starLevelXP[XPInfo.currentStarLevelGame]!! / 3000
             val currentXP = Galapagos.save.starLevelXP[XPInfo.currentStarLevelGame]!! - (starLevel * 3000)
 
             +TextWidgets.multiLine(with(Component.empty()) {
                 append(mcciTextureComponent(XPInfo.currentStarLevelGame!!.sprite))
                 append(Component.literal(" "))
-                if (!Config.values::xpInfoWindowCompact.get()) {
+                if (!Config.values.xpInfoWindowCompact) {
                     append(Component.literal("${XPInfo.currentStarLevelGame!!.label}: "))
                 }
-                append(Glyphs.getGlyphComponent(getStarLevelEvolution(starLevel).getSprite() + ".png"))
+                append(Glyphs.getGlyphComponent(StarLevel.getEvolution(starLevel).getSprite() + ".png"))
                 append(Component.literal("${starLevel}, "))
 
-                val requiredXPText = if (!Config.values::xpInfoWindowCompact.get()) "%,d".format(3000) else intToShortenedNumber(3000)
+                val requiredXPText = if (!Config.values.xpInfoWindowCompact) "%,d".format(3000) else intToShortenedNumber(3000)
                 append(Component.literal("%,d".format(currentXP)).withColor(TextColor.WHITE.value))
                 append(Component.literal("/${requiredXPText}").withColor(TextColor.DARK_GRAY.value))
 
-                append(Component.literal(if (!Config.values::xpInfoWindowCompact.get()) " XP\n" else " ").withColor(TextColor.GRAY.value))
-                append(mcciProgressBar(currentXP.toDouble() / 3000.0, if (!Config.values::xpInfoWindowCompact.get()) 5 else 3))
+                append(Component.literal(if (!Config.values.xpInfoWindowCompact) " XP\n" else " ").withColor(TextColor.GRAY.value))
+                append(mcciProgressBar(currentXP.toDouble() / 3000.0, if (!Config.values.xpInfoWindowCompact) 5 else 3))
                 append(Component.literal(" ${((currentXP.toDouble() / 3000.0 * 100.0).toInt())}%"))
             })
         }
 
-        if (Galapagos.save.selectedFaction != null && shouldDisplay(Config.values::xpInfoFaction.get())) {
+        if (Galapagos.save.selectedFaction != null && Config.values.xpInfoFaction.shouldDisplay()) {
             val factionData = getFactionLevelAndProgress(Galapagos.save.factionXP[Galapagos.save.selectedFaction] ?: 0)
             val factionLevel = factionData.first
             val factionProgress = factionData.second
@@ -160,26 +151,26 @@ class XPInfoDialog(x: Int, y: Int) : Dialog(x, y), Themed by GalapagosTheme {
 
             +TextWidgets.multiLine(with(Component.empty()) {
                 append(Glyphs.getGlyphComponent(Galapagos.save.selectedFaction!!.getSprite(factionLevel)))
-                if (!Config.values::xpInfoWindowCompact.get()) {
+                if (!Config.values.xpInfoWindowCompact) {
                     append(Component.literal(" ${Galapagos.save.selectedFaction!!.label}: Level").withColor(TextColor.GRAY.value))
                 }
                 append(Component.literal(" ${factionLevel}, ").withColor(TextColor.WHITE.value))
 
-                val requiredXPText = if (!Config.values::xpInfoWindowCompact.get()) "%,d".format(factionRequiredXP) else intToShortenedNumber(factionRequiredXP)
+                val requiredXPText = if (!Config.values.xpInfoWindowCompact) "%,d".format(factionRequiredXP) else intToShortenedNumber(factionRequiredXP)
 
                 append(Component.literal("%,d".format(factionProgress)).withColor(TextColor.WHITE.value))
                 append(Component.literal("/$requiredXPText ").withColor(TextColor.DARK_GRAY.value))
 
-                if (!Config.values::xpInfoWindowCompact.get()) {
+                if (!Config.values.xpInfoWindowCompact) {
                     append(Component.literal("XP\n").withColor(TextColor.GRAY.value))
                 }
 
-                append(mcciProgressBar(factionProgress.toDouble() / factionRequiredXP.toDouble(), if (!Config.values::xpInfoWindowCompact.get()) 5 else 3))
+                append(mcciProgressBar(factionProgress.toDouble() / factionRequiredXP.toDouble(), if (!Config.values.xpInfoWindowCompact) 5 else 3))
                 append(Component.literal(" ${((factionProgress.toDouble() / factionRequiredXP.toDouble() * 100.0).toInt())}%"))
             })
         }
 
-        if (shouldDisplay(Config.values::xpInfoGameXP.get())) {
+        if (Config.values.xpInfoGameXP.shouldDisplay()) {
             +ThemedButton(Component.literal("${if (XPInfo.dialogShowBreakdown) "Hide" else "View"} XP Breakdown"), theme=this@XPInfoDialog) {
                 XPInfo.dialogShowBreakdown = !XPInfo.dialogShowBreakdown
                 super.init()

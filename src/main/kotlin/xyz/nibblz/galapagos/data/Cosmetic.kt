@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.data
 
 import kotlinx.serialization.Serializable
-import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
@@ -10,9 +9,55 @@ import xyz.nibblz.galapagos.Galapagos
 
 @Serializable
 enum class CosmeticTag(val maxDonations: Int, val core: CosmeticCore, val bonusCore: CosmeticCore) {
-    STANDARD(10, CosmeticCore.STANDARD, CosmeticCore.MYTHIC),
-    EXCLUSIVE(5, CosmeticCore.EXCLUSIVE, CosmeticCore.ARCANE),
-    ARCANE(5, CosmeticCore.EXCLUSIVE, CosmeticCore.ARCANE)
+    STANDARD(10, CosmeticCore.STANDARD, CosmeticCore.MYTHIC) {
+        override fun getCoresPerScavenge(rarity: Rarity): Int = when(rarity) {
+            Rarity.COMMON -> 1
+            Rarity.UNCOMMON -> 3
+            Rarity.RARE -> 7
+            Rarity.EPIC -> 15
+            Rarity.LEGENDARY -> 35
+            Rarity.MYTHIC -> 100
+        }
+
+        override fun getBonusCoresPerScavenge(rarity: Rarity, donations: Int): Double = when(rarity) {
+            Rarity.COMMON -> 0.03
+            Rarity.UNCOMMON -> 0.1
+            Rarity.RARE -> 0.25
+            Rarity.EPIC -> 0.5
+            Rarity.LEGENDARY -> 1.0
+            Rarity.MYTHIC -> 2.0
+        } * if (donations == 10) 2.0 else 1.0
+
+        override fun getRepPerDonation(rarity: Rarity): Int = rarity.trophies / 10
+    },
+    EXCLUSIVE(5, CosmeticCore.EXCLUSIVE, CosmeticCore.ARCANE) {
+        override fun getCoresPerScavenge(rarity: Rarity): Int = when(rarity) {
+            Rarity.RARE -> 2
+            Rarity.EPIC -> 5
+            Rarity.LEGENDARY -> 10
+            Rarity.MYTHIC -> 30
+            else -> 0
+        }
+
+        override fun getBonusCoresPerScavenge(rarity: Rarity, donations: Int): Double = when(rarity) {
+            Rarity.RARE -> 0.06
+            Rarity.EPIC -> 0.15
+            Rarity.LEGENDARY -> 0.30
+            Rarity.MYTHIC -> 1.0
+            else -> 0.0
+        } * if (donations == 5) 2.0 else 1.0
+
+        override fun getRepPerDonation(rarity: Rarity): Int = rarity.trophies / 5
+    },
+    ARCANE(5, CosmeticCore.EXCLUSIVE, CosmeticCore.ARCANE) {
+        override fun getCoresPerScavenge(rarity: Rarity): Int = 50
+        override fun getBonusCoresPerScavenge(rarity: Rarity, donations: Int): Double = 1.0 * if (donations == 5) 2.0 else 1.0
+        override fun getRepPerDonation(rarity: Rarity): Int = 30
+    };
+
+    abstract fun getRepPerDonation(rarity: Rarity): Int
+    abstract fun getCoresPerScavenge(rarity: Rarity): Int
+    abstract fun getBonusCoresPerScavenge(rarity: Rarity, donations: Int): Double
 }
 
 @Serializable
@@ -31,30 +76,36 @@ enum class CosmeticCollection(val label: String, val sprite: String, val bonus: 
     SPECIAL("Special", "island_interface/wardrobe/flag_golden", 0)
 }
 
-enum class CosmeticCore(val label: String, val color: Int, val glyph: String) {
-    STANDARD("Standard Core", Rarity.UNCOMMON.color, "\uE005"),
-    EXCLUSIVE("Exclusive Core", 0xfbff82, "\uE006"),
-    MYTHIC("Mythic Core", Rarity.MYTHIC.color, "\uE003"),
-    ARCANE("Arcane Core", TextColor.LIGHT_PURPLE.value, "\uE004");
+data class CoreConversion(
+    val toStandard: Double?,
+    val toExclusive: Double?,
+    val toMythic: Double?,
+    val toArcane: Double?
+) {
+    operator fun get(core: CosmeticCore) =
+        when(core) {
+            CosmeticCore.STANDARD -> toStandard
+            CosmeticCore.EXCLUSIVE -> toExclusive
+            CosmeticCore.MYTHIC -> toMythic
+            CosmeticCore.ARCANE -> toArcane
+        }
+}
+
+enum class CosmeticCore(
+    val label: String,
+    val color: Int,
+    val glyph: String,
+    val conversion: CoreConversion
+) {
+    STANDARD("Standard Core", Rarity.UNCOMMON.color, "\uE005", CoreConversion(null, 0.1, 0.0, 0.0)),
+    EXCLUSIVE("Exclusive Core", 0xfbff82, "\uE006", CoreConversion(10.0, null, 0.0, 0.0)),
+    MYTHIC("Mythic Core", Rarity.MYTHIC.color, "\uE003", CoreConversion(25.0, 2.5, null, 0.05)),
+    ARCANE("Arcane Core", TextColor.LIGHT_PURPLE.value, "\uE004", CoreConversion(250.0, 25.0, 10.0, null));
 
     fun getComponent(): MutableComponent {
         return Component.literal(this.glyph).withColor(0xffffff).withStyle(Style.EMPTY.withFont(Galapagos.font))
     }
 }
-
-// input core to output core = how many output cores per input core
-val coreConversions: HashMap<Pair<CosmeticCore, CosmeticCore>, Double> = hashMapOf(
-    (CosmeticCore.STANDARD to CosmeticCore.EXCLUSIVE) to 0.1,
-    (CosmeticCore.EXCLUSIVE to CosmeticCore.STANDARD) to 10.0,
-
-    (CosmeticCore.MYTHIC to CosmeticCore.STANDARD) to 25.0,
-    (CosmeticCore.MYTHIC to CosmeticCore.EXCLUSIVE) to 2.5,
-    (CosmeticCore.MYTHIC to CosmeticCore.ARCANE) to 0.05,
-
-    (CosmeticCore.ARCANE to CosmeticCore.MYTHIC) to 10.0,
-    (CosmeticCore.ARCANE to CosmeticCore.STANDARD) to 250.0,
-    (CosmeticCore.ARCANE to CosmeticCore.EXCLUSIVE) to 25.0
-)
 
 @Serializable
 data class Cosmetic(
@@ -66,58 +117,16 @@ data class Cosmetic(
     val rarity: Rarity,
     val isColorable: Boolean,
     var isColored: Boolean
-)
+) {
+    val repPerDonation
+        get() = this.tag.getRepPerDonation(this.rarity)
 
-fun Cosmetic.getRep(): Int {
-    return this.donations * this.repPerDonation()
-}
+    val rep
+        get() = donations * repPerDonation
 
-fun Cosmetic.repPerDonation(): Int {
-    return when(this.tag) {
-        CosmeticTag.STANDARD -> this.rarity.trophies / 10
-        CosmeticTag.EXCLUSIVE -> this.rarity.trophies / 5
-        CosmeticTag.ARCANE -> 30
-    }
-}
+    val coresPerScavenge
+        get() = this.tag.getCoresPerScavenge(this.rarity)
 
-fun Cosmetic.coresPerScavenge(): Int {
-    return when(this.tag) {
-        CosmeticTag.STANDARD -> when(this.rarity) {
-            Rarity.COMMON -> 1
-            Rarity.UNCOMMON -> 3
-            Rarity.RARE -> 7
-            Rarity.EPIC -> 15
-            Rarity.LEGENDARY -> 35
-            Rarity.MYTHIC -> 100
-        }
-        CosmeticTag.EXCLUSIVE -> when(this.rarity) {
-            Rarity.RARE -> 2
-            Rarity.EPIC -> 5
-            Rarity.LEGENDARY -> 10
-            Rarity.MYTHIC -> 30
-            else -> 0
-        }
-        CosmeticTag.ARCANE -> 50
-    }
-}
-
-fun Cosmetic.bonusCoresPerScavenge(): Double {
-    return when(this.tag) {
-        CosmeticTag.STANDARD -> when(this.rarity) {
-            Rarity.COMMON -> 0.03
-            Rarity.UNCOMMON -> 0.1
-            Rarity.RARE -> 0.25
-            Rarity.EPIC -> 0.5
-            Rarity.LEGENDARY -> 1.0
-            Rarity.MYTHIC -> 2.0
-        } * if (this.donations == 10) 2.0 else 1.0
-        CosmeticTag.EXCLUSIVE -> when(this.rarity) {
-            Rarity.RARE -> 0.06
-            Rarity.EPIC -> 0.15
-            Rarity.LEGENDARY -> 0.30
-            Rarity.MYTHIC -> 1.0
-            else -> 0.0
-        } * if (this.donations == 5) 2.0 else 1.0
-        CosmeticTag.ARCANE -> 1.0 * if (this.donations == 5) 2.0 else 1.0
-    }
+    val bonusCoresPerScavenge
+        get() = this.tag.getBonusCoresPerScavenge(this.rarity, this.donations)
 }

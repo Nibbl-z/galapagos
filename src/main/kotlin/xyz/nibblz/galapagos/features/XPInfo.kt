@@ -28,10 +28,10 @@ import net.minecraft.world.item.ItemStack
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.config.Config
-import xyz.nibblz.galapagos.core.GameStateHandler
-import xyz.nibblz.galapagos.core.game_state_handlers.*
+import xyz.nibblz.galapagos.data.XPData
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.game_state_handlers.*
 import xyz.nibblz.galapagos.data.StarLevelGame
-import xyz.nibblz.galapagos.data.XP_TABLE
 import xyz.nibblz.galapagos.dialogs.XPInfoDialog
 import xyz.nibblz.galapagos.events.ContainerOpenEvent
 import xyz.nibblz.galapagos.events.ContainerSetSlotEvent
@@ -55,7 +55,7 @@ import kotlin.reflect.full.createInstance
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-object XPInfo : Feature {
+object XPInfo : ConfigurableFeature {
     override val id: String = "xp_info"
     override val name: String = "XP Info"
     override val description: List<Component> = listOf(
@@ -68,7 +68,7 @@ object XPInfo : Feature {
     override val image: Config.ConfigImage = Config.ConfigImage("xp_info.png", 533, 908)
 
     @Serializable
-    enum class XPSource(val serverTypes: List<String>, val lobbyServerType: String, val sprite: String, val label: String, val starLevelGame: StarLevelGame?, val stateHandler: Handler? = null, val historyScreen: KClass<*>? = null) {
+    enum class XPSource(val serverTypes: List<String>, val lobbyServerType: String, val sprite: String, val label: String, val starLevelGame: StarLevelGame?, val stateHandler: Handler? = null, val historyScreen: KClass<*>? = null, val xpData: XPData = XPData()) {
         BATTLE_BOX_QUADS(
             listOf("battle_box", "!arena"),
             "battle_box",
@@ -76,7 +76,14 @@ object XPInfo : Feature {
             "Battle Box",
             StarLevelGame.BATTLE_BOX,
             BattleBox,
-            BattleBoxHistory::class
+            BattleBoxHistory::class,
+            XPData(
+                basicStatisticTable = hashMapOf(
+                    "battle_box_quads_rounds_played" to 30,
+                    "battle_box_quads_team_rounds_won" to 45,
+                    "battle_box_quads_players_eliminated" to 10,
+                )
+            )
         ),
         BATTLE_BOX_ARENA(
             listOf("battle_box", "arena"),
@@ -85,14 +92,45 @@ object XPInfo : Feature {
             "Battle Box Arena",
             StarLevelGame.BATTLE_BOX,
             BattleBoxArena,
-            BattleBoxArenaHistory::class
+            BattleBoxArenaHistory::class,
+            XPData(
+                basicStatisticTable = hashMapOf(
+                    "battle_box_arena_rounds_played" to 30,
+                    "battle_box_arena_team_rounds_won" to 45,
+                    "battle_box_arena_players_eliminated" to 10,
+                )
+            )
         ),
         SKY_BATTLE_QUADS(listOf("sky_battle", "quad"),
             "sky_battle",
             "island_interface/game/sky_battle/icon",
             "Sky Battle",
             StarLevelGame.SKY_BATTLE,
-            SkyBattleQuads
+            SkyBattleQuads,
+            xpData = XPData(
+                customStatisticTables = hashMapOf(
+                    "survival" to hashMapOf(
+                        0 to 0,
+                        30 to 25,
+                        60 to 50,
+                        90 to 75,
+                        120 to 100,
+                        150 to 150,
+                        180 to 200,
+                        210 to 250
+                    ),
+                    "placement" to hashMapOf(
+                        13 to 0,
+                        12 to 75,
+                        10 to 100,
+                        7 to 125,
+                        4 to 175,
+                        3 to 200,
+                        2 to 250,
+                        1 to 300
+                    ),
+                )
+            )
         ),
         SKY_BATTLE_SOLOS(
             listOf("sky_battle", "solo"),
@@ -101,20 +139,92 @@ object XPInfo : Feature {
             "Sky Battle Solo",
             StarLevelGame.SKY_BATTLE,
             SkyBattleSolo,
-            SkyBattleSoloHistory::class
+            SkyBattleSoloHistory::class,
+            XPData(
+                basicStatisticTable = hashMapOf(
+                    "sky_battle_solos_players_eliminated" to 15
+                ),
+                customStatisticTables = hashMapOf(
+                    "survival" to hashMapOf(
+                        0 to 0,
+                        30 to 25,
+                        60 to 50,
+                        90 to 75,
+                        120 to 100,
+                        150 to 150,
+                        180 to 200,
+                        210 to 250
+                    ),
+                    "placement" to hashMapOf(
+                        5 to 0,
+                        4 to 100,
+                        3 to 150,
+                        2 to 200,
+                        1 to 250
+                    )
+                )
+            )
         ),
         DYNABALL(
             listOf("dynaball"),
             "dynaball",
             "island_interface/game/dynaball/icon",
-            "Dynaball"
-            , StarLevelGame.DYNABALL
+            "Dynaball",
+            StarLevelGame.DYNABALL,
+            xpData = XPData(
+                basicStatisticTable = hashMapOf(
+                    "dynaball_wins" to 150
+                ),
+                customStatisticTables = hashMapOf(
+                    "players_stuck" to hashMapOf(
+                        1 to 5,
+                        2 to 10,
+                        4 to 20,
+                        6 to 30,
+                        8 to 50,
+                        10 to 75,
+                        15 to 100
+                    ),
+                    "survival" to hashMapOf(
+                        30 to 20,
+                        60 to 40,
+                        90 to 60,
+                        120 to 80,
+                        150 to 100,
+                        180 to 120,
+                        210 to 140,
+                        240 to 160,
+                        270 to 180,
+                        300 to 200,
+                        330 to 220,
+                        360 to 240,
+                        390 to 260,
+                        420 to 280,
+                        450 to 300
+                    )
+                )
+            )
         ),
         TGTTOS(listOf("tgttos"),
             "tgttos",
             "island_interface/game/tgttosawaf/icon", // awaf? but there is no fans.. only chicken..
             "To Get To The Other Side",
-            StarLevelGame.TGTTOS
+            StarLevelGame.TGTTOS,
+            xpData = XPData(
+                customStatisticTables = hashMapOf(
+                    "round_placement" to hashMapOf(
+                        16 to 50,
+                        8 to 60,
+                        7 to 70,
+                        6 to 80,
+                        5 to 100,
+                        4 to 110,
+                        3 to 120,
+                        2 to 130,
+                        1 to 150
+                    )
+                )
+            )
         ),
         HOLE_IN_THE_WALL(
             listOf("hole_in_the_wall"),
@@ -122,14 +232,66 @@ object XPInfo : Feature {
             "island_interface/game/hole_in_the_wall/icon",
             "Hole in the Wall",
             StarLevelGame.HOLE_IN_THE_WALL,
-            HoleInTheWall
+            HoleInTheWall,
+            xpData = XPData(
+                customStatisticTables = hashMapOf(
+                    "placement" to hashMapOf(
+                        9 to 0,
+                        8 to 50,
+                        7 to 60,
+                        6 to 70,
+                        5 to 80,
+                        4 to 90,
+                        3 to 120,
+                        2 to 150,
+                        1 to 180
+                    ),
+                    "walls_survived" to hashMapOf(
+                        0 to 0,
+                        2 to 15,
+                        4 to 25,
+                        5 to 35,
+                        8 to 40,
+                        10 to 45,
+                        12 to 50,
+                        14 to 60,
+                        16 to 70,
+                        18 to 80,
+                        20 to 90,
+                        22 to 100,
+                        24 to 110,
+                        26 to 120,
+                        28 to 130,
+                        30 to 150
+                    )
+                )
+            )
         ),
         PW_SURVIVAL(listOf("parkour_warrior", "survival"),
             "parkour_warrior",
             "island_interface/game/parkour_warrior/icon",
             "Parkour Warrior Survivor",
             StarLevelGame.PARKOUR_WARRIOR,
-            ParkourWarriorSurvivor
+            ParkourWarriorSurvivor,
+            xpData = XPData(
+                basicStatisticTable = hashMapOf(
+                    "pw_survival_leap_champions" to 20,
+                    "pw_survival_final_duel_wins" to 350
+                ),
+                customStatisticTables = hashMapOf(
+                    "leap_reached" to hashMapOf(
+                        1 to 0,
+                        2 to 25,
+                        3 to 50,
+                        4 to 75,
+                        5 to 100,
+                        6 to 125,
+                        7 to 175,
+                        8 to 275,
+                        9 to 350
+                    )
+                )
+            )
         ),
         PW_SOLO(listOf("parkour_warrior", "dojo"),
             "parkour_warrior",
@@ -142,7 +304,30 @@ object XPInfo : Feature {
             "rocket_spleef",
             "island_interface/game/rocket_spleef/icon",
             "Rocket Spleef Rush",
-            StarLevelGame.ROCKET_SPLEEF
+            StarLevelGame.ROCKET_SPLEEF,
+            xpData = XPData(
+                customStatisticTables = hashMapOf(
+                    "survival" to hashMapOf(
+                        30 to 25,
+                        60 to 50,
+                        90 to 75,
+                        120 to 100,
+                        180 to 150,
+                        240 to 250
+                    ),
+                    "direct_hits" to hashMapOf(
+                        1 to 5,
+                        2 to 10,
+                        3 to 15,
+                        4 to 20,
+                        6 to 25,
+                        8 to 30,
+                        10 to 50,
+                        15 to 75,
+                        20 to 100
+                    )
+                )
+            )
         ),
         FISHING(listOf("fishing"),
             "fishing",
@@ -227,25 +412,16 @@ object XPInfo : Feature {
         handleProjectedXPStatistics(packet)
     }
 
-    fun shouldDisplay(displayType: Config.XPInfoDisplay): Boolean {
-        return when(displayType) {
-            Config.XPInfoDisplay.DISABLED -> false
-            Config.XPInfoDisplay.ENABLED -> true
-            Config.XPInfoDisplay.ENABLED_LOBBY -> inLobby
-            Config.XPInfoDisplay.ENABLED_GAMES -> !inLobby
-        }
-    }
-
     fun refreshDialog() {
         todayXP.replaceAll { _, _ -> 0 }
         todayXPEntries.replaceAll { _, _ -> 0 }
 
-        val today = if (Config.values::startDayAtQuestRefresh.get())
+        val today = if (Config.values.startDayAtQuestRefresh)
             Instant.fromEpochSeconds(Clock.System.now().epochSeconds - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
         else Instant.fromEpochSeconds(Clock.System.now().epochSeconds).toLocalDateTime(TimeZone.currentSystemDefault())
 
         Galapagos.save.xpGains.forEach {
-            val date = if (Config.values::startDayAtQuestRefresh.get())
+            val date = if (Config.values.startDayAtQuestRefresh)
                 Instant.fromEpochSeconds(it.timestamp - (60 * 60 * 10)).toLocalDateTime(TimeZone.UTC)
             else Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
 
@@ -257,7 +433,7 @@ object XPInfo : Feature {
 
         totalXPToday = todayXP.entries.sumOf { it.value }
 
-        if (!shouldDisplay(Config.values::xpInfoWindow.get()) || !enabled) {
+        if (!Config.values.xpInfoWindow.shouldDisplay() || !enabled) {
             dialog?.close()
             return
         }
@@ -324,7 +500,7 @@ object XPInfo : Feature {
     fun handleProjectedXPStatistics(packet: ClientboundMccStatisticPacket) {
         if (currentGames.size != 1) return
         val currentGame = currentGames.first()
-        val xpData = XP_TABLE[currentGame] ?: return
+        val xpData = currentGame.xpData
         xpData.basicStatisticTable.forEach { (statistic, xp) ->
             if (packet.statistic == statistic) projectedXP += xp
         }
@@ -360,8 +536,8 @@ object XPInfo : Feature {
         }
 
         if (
-            ((packet.server == "lobby" || packet.server == "fishing") && Config.values::xpInfoWindow.get() == Config.XPInfoDisplay.ENABLED_GAMES)
-            || (packet.server == "game" && Config.values::xpInfoWindow.get() == Config.XPInfoDisplay.ENABLED_LOBBY)
+            ((packet.server == "lobby" || packet.server == "fishing") && Config.values.xpInfoWindow == Config.XPInfoDisplay.ENABLED_GAMES)
+            || (packet.server == "game" && Config.values.xpInfoWindow == Config.XPInfoDisplay.ENABLED_LOBBY)
         ) {
             dialog?.close()
             return
@@ -457,7 +633,7 @@ object XPInfo : Feature {
         var index = components.indexOfFirst { it.string.contains("Click to") }
         if (index == -1) return
 
-        if (Config.values::xpInfoNavigatorTodayXP.get()) {
+        if (Config.values.xpInfoNavigatorTodayXP) {
             components.add(index,
                 Component.literal("Today's XP: ").withColor(TextColor.AQUA.value)
                     .append(Component.literal("%,d".format(todayXP[game])).withColor(0xFFFFFF))
@@ -466,7 +642,7 @@ object XPInfo : Feature {
         }
 
         if (game != XPSource.PW_SOLO && game != XPSource.FISHING) { // doesn't make sense to have this line for these games
-            if (todayXPEntries[game]!! != 0 && Config.values::xpInfoNavigatorTodayAverageXP.get()) {
+            if (todayXPEntries[game]!! != 0 && Config.values.xpInfoNavigatorTodayAverageXP) {
                 components.add(index,
                     Component.literal("Average XP/Game: ").withColor(TextColor.AQUA.value)
                         .append(Component.literal("%,d".format(todayXP[game]!! / todayXPEntries[game]!!)).withColor(0xFFFFFF))
@@ -475,7 +651,7 @@ object XPInfo : Feature {
                 index++
             }
 
-            if (Galapagos.save.gamesPlayed.getOrDefault(game, 0) != 0 && Config.values::xpInfoNavigatorAlltimeAverageXP.get()) {
+            if (Galapagos.save.gamesPlayed.getOrDefault(game, 0) != 0 && Config.values.xpInfoNavigatorAlltimeAverageXP) {
                 components.add(index,
                     Component.literal("Average XP/Game: ").withColor(TextColor.AQUA.value)
                         .append(Component.literal("%,d".format(Galapagos.save.gameXP[game]!! / Galapagos.save.gamesPlayed[game]!!)).withColor(0xFFFFFF))
@@ -486,12 +662,12 @@ object XPInfo : Feature {
         }
 
         //whatever bro
-        if (Config.values::xpInfoNavigatorAlltimeAverageXP.get() || Config.values::xpInfoNavigatorTodayXP.get() || Config.values::xpInfoNavigatorTodayAverageXP.get()) {
+        if (Config.values.xpInfoNavigatorAlltimeAverageXP || Config.values.xpInfoNavigatorTodayXP || Config.values.xpInfoNavigatorTodayAverageXP) {
             components.add(index, Component.empty())
         }
 
         if (game == XPSource.PW_SOLO || game == XPSource.FISHING) return
-        if (!Config.values::xpInfoNavigatorViewHistoryEnabled.get()) return
+        if (!Config.values.xpInfoNavigatorViewHistoryEnabled) return
 
         var endIndex = components.indexOfFirst { it.string.contains("minecraft:") } // if you have f3+h on :P
         if (endIndex == -1) { endIndex = components.size - 1 } // if you dont !
@@ -539,7 +715,7 @@ object XPInfo : Feature {
 
     fun slotClick(slot: Slot, screen: ContainerScreen, input: ContainerInput, info: CallbackInfo, button: Int) {
         if (!enabled) return
-        if (!Config.values::xpInfoNavigatorViewHistoryEnabled.get()) return
+        if (!Config.values.xpInfoNavigatorViewHistoryEnabled) return
         if (input != ContainerInput.QUICK_MOVE) return
         if (button != 0) return
         if (!screen.title.string.contains("NAVIGATOR")) return

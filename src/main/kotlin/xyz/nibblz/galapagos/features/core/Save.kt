@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -6,12 +6,13 @@ import net.fabricmc.loader.api.FabricLoader
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.data.*
 import xyz.nibblz.galapagos.features.CoinTracking
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.features.QuestTracking
 import xyz.nibblz.galapagos.features.TrophyTracking
 import xyz.nibblz.galapagos.features.XPInfo
 import java.nio.file.Files
 
-object Save : CoreFeature {
+object Save : Feature {
     private val path = FabricLoader.getInstance().configDir.resolve(Galapagos.MOD_ID).resolve("save.json")
     private val json = Json {
         prettyPrint = true

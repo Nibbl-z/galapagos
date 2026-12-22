@@ -1,18 +1,18 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
-import xyz.nibblz.galapagos.Galapagos
-import xyz.nibblz.galapagos.core.GameStateHandler
-import xyz.nibblz.galapagos.core.GameStateHandler.BattleBoxPlayerState
-import xyz.nibblz.galapagos.core.GameStateHandler.GameState
-import xyz.nibblz.galapagos.core.GameStateHandler.currentState
-import xyz.nibblz.galapagos.core.GameStateHandler.usernameRegex
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.GameStateHandler.BattleBoxPlayerState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.GameState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.currentState
 import xyz.nibblz.galapagos.data.game.*
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.util.Glyphs
+import xyz.nibblz.galapagos.util.TeamListSection
 import xyz.nibblz.galapagos.util.getScoreboardLinesComponents
+import kotlin.text.get
 
 object BattleBoxArena : Handler {
     val kitSelectRegexes: List<Regex> = listOf(
@@ -70,52 +70,19 @@ object BattleBoxArena : Handler {
 
         if (message.contains("Round") && message.contains("Over!")) storeRoundStats = true
 
-        if (message.contains(Minecraft.getInstance().user.name, true)) {
-            val cause = DeathCause.entries.find { it.messages.any { phrase -> message.contains(phrase, true) } } ?: DeathCause.UNKNOWN
-
-            // is this stupid? yes. will it work? maybe.
-            val nameLocation = message.indexOf(Minecraft.getInstance().user.name, 0, false)
-            val causeLocation = cause.messages.firstNotNullOfOrNull {
-                val index = message.indexOf(it)
-                if (index == -1) null else index
-            } ?: -1
-            val isKill = nameLocation > causeLocation
-
-            if (isKill) state.killCauses.add(cause) else state.deathCauses.add(cause)
-        }
+        val deathEvent = DeathCause.handlePlayerDeath(message) ?: return
+        val cause = deathEvent.cause
+        if (deathEvent.isKill) state.killCauses.add(cause) else state.deathCauses.add(cause)
     }
 
     override fun update() {
         val state: GameState.BattleBoxArena = currentState as GameState.BattleBoxArena
 
-        val tabListTeamIndexes: HashMap<Int, HashMap<Int, Int>> = hashMapOf(
-            0 to hashMapOf(1 to 21, 2 to 22, 3 to 23, 4 to 24),
-            40 to hashMapOf(41 to 61, 42 to 62, 43 to 63, 44 to 64),
-        )
-
-        val tabList = (Minecraft.getInstance().gui.hud.tabList as PlayerTabOverlayAccessor).`galapagos$getPlayerInfos`() ?: return
-
-        val players: MutableList<BattleBoxPlayerState> = mutableListOf()
-
-        tabListTeamIndexes.forEach { (teamIndex, playerIndexes) ->
-            val teamName = Regex("(?<team>[a-zA-Z]+) Team").find(tabList.getOrNull(teamIndex)?.tabListDisplayName?.string ?: "")
-                ?.groups?.get("team")?.value ?: return@forEach
-
-            playerIndexes.forEach { (usernameIndex, statsIndex) ->
-                val playerName = usernameRegex.find(tabList[usernameIndex].tabListDisplayName?.string ?: "")
-                    ?.groups?.get("username")?.value ?: return@forEach
-
-                val statsMatch = Regex("(?<kills>\\d+).+?(?<deaths>\\d+).+?(?<assists>\\d+).+?(?<score>\\d+)").find(tabList.getOrNull(statsIndex)?.tabListDisplayName?.string ?: "")
-                    ?.groups ?: return@forEach
-
-                val kills = statsMatch["kills"]?.value?.toIntOrNull() ?: return@forEach
-                val deaths = statsMatch["deaths"]?.value?.toIntOrNull() ?: return@forEach
-                val assists = statsMatch["assists"]?.value?.toIntOrNull() ?: return@forEach
-                val score = statsMatch["score"]?.value?.toIntOrNull() ?: return@forEach
-
-                players.add(BattleBoxPlayerState(playerName, score, kills, deaths, assists, teamName))
-            }
-        }
+        val players: List<BattleBoxPlayerState> = TeamListSection.getPVPGamePlayerStates(
+            TeamListSection.twoTeamsGame
+        ) {
+            BattleBoxPlayerState(it.username, it.score, it.kills, it.deaths, it.assists, it.teamName)
+        } ?: return
 
         state.players = players
 
@@ -144,7 +111,6 @@ object BattleBoxArena : Handler {
         val teamColor = scoreboardPlayerComponent.toFlatList().find { it.string.contains(Minecraft.getInstance().user.name) }?.style?.color?.value ?: return
 
         tabListFooter.toFlatList().forEach {
-            Galapagos.logger.info("${it.string} - $drawGlyph / $winLossGlyph ${rounds.size}")
             if (rounds.size == roundsPlayed) return@forEach
             when {
                 drawGlyph.any { glyph -> it.string.contains(glyph) } -> {

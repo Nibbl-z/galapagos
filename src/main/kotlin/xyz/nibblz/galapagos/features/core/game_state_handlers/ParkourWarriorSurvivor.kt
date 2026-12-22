@@ -1,13 +1,14 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccStatisticPacket
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
-import xyz.nibblz.galapagos.core.GameStateHandler
-import xyz.nibblz.galapagos.core.GameStateHandler.GameState
-import xyz.nibblz.galapagos.core.GameStateHandler.usernameRegex
-import xyz.nibblz.galapagos.core.game_state_handlers.HoleInTheWall.playerRegex
+import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.GameStateHandler.GameState
+import xyz.nibblz.galapagos.features.core.GameStateHandler.usernameRegex
+import xyz.nibblz.galapagos.features.core.game_state_handlers.HoleInTheWall.playerRegex
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
+import kotlin.text.get
 
 object ParkourWarriorSurvivor : Handler {
     val leapCompletionRegex = Regex("Leap \\d complete in: (?<min>\\d\\d):(?<sec>\\d\\d).(?<ms>\\d\\d\\d)")

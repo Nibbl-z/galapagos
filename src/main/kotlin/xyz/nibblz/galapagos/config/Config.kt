@@ -6,7 +6,6 @@ import dev.isxander.yacl3.config.v2.api.SerialEntry
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder
 import dev.isxander.yacl3.dsl.*
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -14,6 +13,8 @@ import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
+import xyz.nibblz.galapagos.features.ConfigurableFeature
+import xyz.nibblz.galapagos.features.XPInfo
 import java.text.DecimalFormat
 
 class Config {
@@ -24,67 +25,43 @@ class Config {
     )
 
     // API
-    @SerialEntry
-    var usePersonalApiKey: Boolean = false
+    @SerialEntry var usePersonalApiKey: Boolean = false
 
     // Features
 
-    @SerialEntry
-    var features: MutableMap<String, Boolean> = mutableMapOf()
+    @SerialEntry var features: MutableMap<String, Boolean> = mutableMapOf()
 
     // Crate Chances
-    @SerialEntry
-    var highlightBestRepChance: Boolean = true
-    @SerialEntry
-    var highlightBestCosmeticChance: Boolean = true
-    @SerialEntry
-    var showNewCosmeticChance: Boolean = true
-    @SerialEntry
-    var showNewRepChance: Boolean = true
-    @SerialEntry
-    var showTrophiesPerRoll: Boolean = true
-    @SerialEntry
-    var showMythicCoresPerRoll: Boolean = true
-    @SerialEntry
-    var showArcaneCoresPerRoll: Boolean = true
-    @SerialEntry
-    var showMaxRepCrates: Boolean = true
-    @SerialEntry
-    var showMaxCosmeticCrates: Boolean = true
+    @SerialEntry var highlightBestRepChance: Boolean = true
+    @SerialEntry var highlightBestCosmeticChance: Boolean = true
+    @SerialEntry var showNewCosmeticChance: Boolean = true
+    @SerialEntry var showNewRepChance: Boolean = true
+    @SerialEntry var showTrophiesPerRoll: Boolean = true
+    @SerialEntry var showMythicCoresPerRoll: Boolean = true
+    @SerialEntry var showArcaneCoresPerRoll: Boolean = true
+    @SerialEntry var showMaxRepCrates: Boolean = true
+    @SerialEntry var showMaxCosmeticCrates: Boolean = true
 
     // Cosmetic Machine Chances
-    @SerialEntry
-    var detailedCosmeticMachineChances: Boolean = true
-    @SerialEntry
-    var showNewCosmeticChancePerPull: Boolean = true
-    @SerialEntry
-    var showNewRepChancePerPull: Boolean = true
-    @SerialEntry
-    var showTrophiesPerPull: Boolean = true
-    @SerialEntry
-    var showMythicCoresPerPull: Boolean = true
-    @SerialEntry
-    var showArcaneCoresPerPull: Boolean = true
+    @SerialEntry var detailedCosmeticMachineChances: Boolean = true
+    @SerialEntry var showNewCosmeticChancePerPull: Boolean = true
+    @SerialEntry var showNewRepChancePerPull: Boolean = true
+    @SerialEntry var showTrophiesPerPull: Boolean = true
+    @SerialEntry var showMythicCoresPerPull: Boolean = true
+    @SerialEntry var showArcaneCoresPerPull: Boolean = true
 
     // Island Exchange Unit Price
-    @SerialEntry
-    var exchangeShowUnitPrice: Boolean = true
-    @SerialEntry
-    var exchangeShowSoulEquivalent: Boolean = true
-    @SerialEntry
-    var exchangeShowWispEquivalent: Boolean = true
+    @SerialEntry var exchangeShowUnitPrice: Boolean = true
+    @SerialEntry var exchangeShowSoulEquivalent: Boolean = true
+    @SerialEntry var exchangeShowWispEquivalent: Boolean = true
 
     // Crafting Instructions
-    @SerialEntry
-    var craftingInstructionsShowCraftTime: Boolean = true
-    @SerialEntry
-    var craftingInstructionsShowGloop: Boolean = true
+    @SerialEntry var craftingInstructionsShowCraftTime: Boolean = true
+    @SerialEntry var craftingInstructionsShowGloop: Boolean = true
 
     // Blueprint Assembler Info
-    @SerialEntry
-    var assemblerInfoShowNewTrophies: Boolean = true
-    @SerialEntry
-    var assemblerInfoShowNewRep: Boolean = true
+    @SerialEntry var assemblerInfoShowNewTrophies: Boolean = true
+    @SerialEntry var assemblerInfoShowNewRep: Boolean = true
 
     enum class AssemblerCoreInfoType(val label: String, val description: String) {
         DISABLED("Disabled", "Disables showing info of this core type."),
@@ -98,94 +75,76 @@ class Config {
         }
     }
 
-    @SerialEntry
-    var assemblerInfoStandardCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
-    @SerialEntry
-    var assemblerInfoExclusiveCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
-    @SerialEntry
-    var assemblerInfoMythicCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
-    @SerialEntry
-    var assemblerInfoArcaneCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoStandardCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoExclusiveCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoMythicCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
+    @SerialEntry var assemblerInfoArcaneCores: AssemblerCoreInfoType = AssemblerCoreInfoType.CONVERSION
 
     // Weekly Vault Info
-    @SerialEntry
-    var weeklyVaultInfoShowTotalProgress: Boolean = true
-    @SerialEntry
-    var weeklyVaultInfoShowNeededXPPerDay: Boolean = true
+    @SerialEntry var weeklyVaultInfoShowTotalProgress: Boolean = true
+    @SerialEntry var weeklyVaultInfoShowNeededXPPerDay: Boolean = true
 
     // Trophy Tracking
-    @SerialEntry
-    var trophyTrackingShowTypeBreakdown: Boolean = true
-    @SerialEntry
-    var trophyTrackingShowCategoryBreakdown: Boolean = true
+    @SerialEntry var trophyTrackingShowTypeBreakdown: Boolean = true
+    @SerialEntry var trophyTrackingShowCategoryBreakdown: Boolean = true
 
     // Average Income
-    @SerialEntry
-    var averageIncomeIncludeQuestScrolls: Boolean = true
-    @SerialEntry
-    var averageIncomeDailies: Int = 10
-    @SerialEntry
-    var averageIncomeWeeklies: Int = 10
-    @SerialEntry
-    var averageIncomeMeters: Int = 15
-    @SerialEntry
-    var averageIncomeVaultClaims: Int = 60
+    @SerialEntry var averageIncomeIncludeQuestScrolls: Boolean = true
+    @SerialEntry var averageIncomeDailies: Int = 10
+    @SerialEntry var averageIncomeWeeklies: Int = 10
+    @SerialEntry var averageIncomeMeters: Int = 15
+    @SerialEntry var averageIncomeVaultClaims: Int = 60
 
     // XP Info
 
     enum class XPInfoDisplay(val label: String, val description: String) {
-        DISABLED("Disabled", "Will never show up."),
-        ENABLED("Enabled", "Will always show up."),
-        ENABLED_LOBBY("Enabled in Lobbies", "Will only show up in lobbies or fishing."),
-        ENABLED_GAMES("Enabled in Games", "Will only show up while in-game.");
+        DISABLED("Disabled", "Will never show up.") {
+            override fun shouldDisplay() = false
+        },
+        ENABLED("Enabled", "Will always show up.") {
+            override fun shouldDisplay() = true
+        },
+        ENABLED_LOBBY("Enabled in Lobbies", "Will only show up in lobbies or fishing.") {
+            override fun shouldDisplay() = XPInfo.inLobby
+        },
+        ENABLED_GAMES("Enabled in Games", "Will only show up while in-game.") {
+            override fun shouldDisplay() = !XPInfo.inLobby
+        };
 
         fun descriptionComponent(): MutableComponent {
             return Component.empty()
                 .append(Component.literal(label).withStyle(Style.EMPTY.withBold(true)))
                 .append(Component.literal(" - $description"))
         }
+        
+        abstract fun shouldDisplay(): Boolean
+        
+        companion object {
+            fun descriptionComponents(): List<Component> = entries.map { it.descriptionComponent() }
+        }
     }
 
-    @SerialEntry
-    var xpInfoWindow: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoWindowCompact: Boolean = false
-    @SerialEntry
-    var xpInfoDailyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoDisableDailyMeterIfMax: Boolean = true
-    @SerialEntry
-    var xpInfoWeeklyVault: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoDisableWeeklyVaultIfMax: Boolean = true
-    @SerialEntry
-    var xpInfoStarLevel: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoFaction: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoTodaysXP: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoGameXP: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoSeaMonstersEnergyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
-    @SerialEntry
-    var xpInfoDisableSeaMonstersEnergyMeterIfMax: Boolean = true // best config key ever?
-    @SerialEntry
-    var xpInfoNavigatorTodayXP: Boolean = true
-    @SerialEntry
-    var xpInfoNavigatorTodayAverageXP: Boolean = true
-    @SerialEntry
-    var xpInfoNavigatorAlltimeAverageXP: Boolean = true
-    @SerialEntry
-    var xpInfoNavigatorViewHistoryEnabled: Boolean = true
+    @SerialEntry var xpInfoWindow: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoWindowCompact: Boolean = false
+    @SerialEntry var xpInfoDailyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoDisableDailyMeterIfMax: Boolean = true
+    @SerialEntry var xpInfoWeeklyVault: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoDisableWeeklyVaultIfMax: Boolean = true
+    @SerialEntry var xpInfoStarLevel: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoFaction: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoTodaysXP: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoGameXP: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoSeaMonstersEnergyMeter: XPInfoDisplay = XPInfoDisplay.ENABLED
+    @SerialEntry var xpInfoDisableSeaMonstersEnergyMeterIfMax: Boolean = true // best config key ever?
+    @SerialEntry var xpInfoNavigatorTodayXP: Boolean = true
+    @SerialEntry var xpInfoNavigatorTodayAverageXP: Boolean = true
+    @SerialEntry var xpInfoNavigatorAlltimeAverageXP: Boolean = true
+    @SerialEntry var xpInfoNavigatorViewHistoryEnabled: Boolean = true
 
     // Misc
-    @SerialEntry
-    var twentyFourHourTime: Boolean = false
-    @SerialEntry
-    var startDayAtQuestRefresh: Boolean = false
-    @SerialEntry
-    var decimalPoints: Int = 3
+    @SerialEntry var twentyFourHourTime: Boolean = false
+    @SerialEntry var startDayAtQuestRefresh: Boolean = false
+    @SerialEntry var decimalPoints: Int = 3
 
     companion object {
         val handler: ConfigClassHandler<Config> = ConfigClassHandler.createBuilder(Config::class.java)
@@ -245,24 +204,26 @@ class Config {
                     name(Component.literal("Features"))
                     tooltip(Component.literal("Toggles all functionality of individual features"))
 
-                    Galapagos.features.forEach { feature ->
-                        options.register(feature.id) {
-                            name(Component.literal(feature.name))
-                            description(
-                                OptionDescription.createBuilder()
-                                    .text(feature.description)
-                                    .image(
-                                        Identifier.fromNamespaceAndPath(
-                                            "galapagos",
-                                            "textures/config/${feature.image.path}"
-                                        ), feature.image.w, feature.image.h
-                                    )
-                                    .build()
-                            )
-                            controller(tickBox())
-                            binding(true, { feature.enabled }, { value -> feature.enabled = value })
+                    Galapagos.features
+                        .filterIsInstance<ConfigurableFeature>()
+                        .forEach { feature ->
+                            options.register(feature.id) {
+                                name(Component.literal(feature.name))
+                                description(
+                                    OptionDescription.createBuilder()
+                                        .text(feature.description)
+                                        .image(
+                                            Identifier.fromNamespaceAndPath(
+                                                "galapagos",
+                                                "textures/config/${feature.image.path}"
+                                            ), feature.image.w, feature.image.h
+                                        )
+                                        .build()
+                                )
+                                controller(tickBox())
+                                binding(true, { feature.enabled }, { value -> feature.enabled = value })
+                            }
                         }
-                    }
 
                     options.register("game_history_enabled") {
                         name(Component.literal("Game History"))
@@ -728,10 +689,7 @@ class Config {
                     name(Component.literal("XP Info Window"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the XP Info window should be open."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -743,10 +701,7 @@ class Config {
                     name(Component.literal("Daily Meter Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Daily Meter progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -767,10 +722,7 @@ class Config {
                     name(Component.literal("Weekly Vault Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Weekly Vault progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -791,10 +743,7 @@ class Config {
                     name(Component.literal("Star Level Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Star Level progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -806,10 +755,7 @@ class Config {
                     name(Component.literal("Faction Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Faction progress bar should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -821,10 +767,7 @@ class Config {
                     name(Component.literal("Today's XP Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Today's XP label should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -836,10 +779,7 @@ class Config {
                     name(Component.literal("Game XP Display"))
                     description(OptionDescription.of(
                         Component.literal("Controls when the Game XP label and the XP Breakdown button should be visible on the XP window."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)
@@ -879,10 +819,7 @@ class Config {
                     description(OptionDescription.of(
                         Component.literal("Controls when the Energy Meter progress bar should be visible on the XP window."),
                         Component.literal("Note: This feature is only relevant if a Sea Monsters event is currently active."),
-                        XPInfoDisplay.DISABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_GAMES.descriptionComponent(),
-                        XPInfoDisplay.ENABLED_LOBBY.descriptionComponent(),
+                        *XPInfoDisplay.descriptionComponents().toTypedArray()
                     ))
                     controller(enumSwitch<XPInfoDisplay> {
                         Component.literal(it.label)

@@ -29,7 +29,7 @@ import xyz.nibblz.galapagos.util.playMcciSound
 import java.util.*
 import kotlin.time.Clock
 
-object CoinTracking : Feature {
+object CoinTracking : ConfigurableFeature {
     override val id = "coin_tracking"
     override val name = "Coin Tracking"
     override val description: List<Component> = listOf(

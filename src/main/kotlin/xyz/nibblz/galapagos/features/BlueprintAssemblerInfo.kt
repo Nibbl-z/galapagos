@@ -19,7 +19,7 @@ import xyz.nibblz.galapagos.util.Glyphs
 import java.util.*
 import kotlin.reflect.KMutableProperty0
 
-object BlueprintAssemblerInfo : Feature {
+object BlueprintAssemblerInfo : ConfigurableFeature {
     override val id: String = "blueprint_assembler_info"
     override val name: String = "Blueprint Assembler Info"
     override val description: List<Component> = listOf(
@@ -124,23 +124,23 @@ object BlueprintAssemblerInfo : Feature {
             }
 
             if (owned && cosmetic.donations != cosmetic.tag.maxDonations) {
-                repTrophies += cosmetic.repPerDonation()
+                repTrophies += cosmetic.repPerDonation
                 donations++
             }
 
             if (!owned) return@repeat
-            directCores[cosmetic.tag.core] = directCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge()
-            directCores[cosmetic.tag.bonusCore] = directCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge()
+            directCores[cosmetic.tag.core] = directCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge
+            directCores[cosmetic.tag.bonusCore] = directCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge
 
-            convertedCores[cosmetic.tag.core] = convertedCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge()
-            convertedCores[cosmetic.tag.bonusCore] = convertedCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge()
+            convertedCores[cosmetic.tag.core] = convertedCores[cosmetic.tag.core]!! + cosmetic.coresPerScavenge
+            convertedCores[cosmetic.tag.bonusCore] = convertedCores[cosmetic.tag.bonusCore]!! + cosmetic.bonusCoresPerScavenge
 
-            convertedCores.forEach coreConversion@{ (core, _) ->
-                val coreConversion = coreConversions[cosmetic.tag.core to core]
-                if (coreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + coreConversion * cosmetic.coresPerScavenge()
+            convertedCores.forEach { (core, _) ->
+                val coreConversion = cosmetic.tag.core.conversion[core]
+                if (coreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + coreConversion * cosmetic.coresPerScavenge
 
-                val bonusCoreConversion = coreConversions[cosmetic.tag.bonusCore to core]
-                if (bonusCoreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + bonusCoreConversion * cosmetic.bonusCoresPerScavenge()
+                val bonusCoreConversion = cosmetic.tag.bonusCore.conversion[core]
+                if (bonusCoreConversion != null) convertedCores[core] = (convertedCores[core] ?: 0.0) + bonusCoreConversion * cosmetic.bonusCoresPerScavenge
             }
         }
     }
@@ -151,14 +151,14 @@ object BlueprintAssemblerInfo : Feature {
 
         var yOffset = if (screen.title.string.contains("INFINIBAG")) 130 else 30
 
-        if (Config.values::assemblerInfoShowNewTrophies.get()) {
+        if (Config.values.assemblerInfoShowNewTrophies) {
             graphics.text(Minecraft.getInstance().font, Component.literal("New Cosmetic Trophies: $newCosmeticTrophies ").append(
                 Glyphs.getGlyphComponent("_fonts/icon/trophy/purple.png")), x + w + 2, y + yOffset, ARGB.opaque(0x66fc56), true)
 
             yOffset += 15
         }
 
-        if (Config.values::assemblerInfoShowNewRep.get()) {
+        if (Config.values.assemblerInfoShowNewRep) {
             graphics.text(Minecraft.getInstance().font, Component.literal("Royal Rep: $repTrophies ").append(
                 Glyphs.getGlyphComponent("_fonts/icon/royal_reputation.png")), x + w + 2, y + yOffset, ARGB.opaque(0x9143f0), true)
 
