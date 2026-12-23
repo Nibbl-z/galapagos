@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 import net.minecraft.util.ARGB
-import xyz.nibblz.galapagos.core.GameStateHandler
+import xyz.nibblz.galapagos.features.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.ui.*
 import kotlin.collections.component1
