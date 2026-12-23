@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import com.noxcrew.noxesium.core.mcc.ClientboundMccServerPacket
@@ -8,12 +8,12 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import xyz.nibblz.galapagos.Galapagos
-import xyz.nibblz.galapagos.data.XP_TABLE
 import xyz.nibblz.galapagos.data.game.*
 import xyz.nibblz.galapagos.events.MCCGameStateEvent
 import xyz.nibblz.galapagos.events.MCCServerEvent
 import xyz.nibblz.galapagos.events.MCCStatisticEvent
 import xyz.nibblz.galapagos.events.SystemChatEvent
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.util.getHighest
 import xyz.nibblz.galapagos.util.getLowest
@@ -21,7 +21,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Clock
 
-object GameStateHandler : CoreFeature {
+object GameStateHandler : Feature {
     // shoutout to devcmb
     // tonight im gonna fall asleep to kotlin documentation
     @Serializable
@@ -105,8 +105,9 @@ object GameStateHandler : CoreFeature {
             var wallsSurvived: Int = 0
 
             override fun projectedXP(): Int {
-                val wallsSurvivedXP = XP_TABLE[XPInfo.XPSource.HOLE_IN_THE_WALL]!!.customStatisticTables["walls_survived"]!!.getHighest(wallsSurvived)
-                val placementXP = XP_TABLE[XPInfo.XPSource.HOLE_IN_THE_WALL]!!.customStatisticTables["placement"]!!.getLowest(getPlacement(true))
+                val xpData = XPInfo.XPSource.HOLE_IN_THE_WALL.xpData
+                val wallsSurvivedXP = xpData.customStatisticTables["walls_survived"]!!.getHighest(wallsSurvived)
+                val placementXP = xpData.customStatisticTables["placement"]!!.getLowest(getPlacement(true))
 
                 return wallsSurvivedXP + placementXP
             }
@@ -133,7 +134,7 @@ object GameStateHandler : CoreFeature {
                  */
 
 
-                val leapReachedXP = XP_TABLE[XPInfo.XPSource.PW_SURVIVAL]!!.customStatisticTables["leap_reached"]!!.getHighest(leapPlacements.size + 2)
+                val leapReachedXP = XPInfo.XPSource.PW_SURVIVAL.xpData.customStatisticTables["leap_reached"]!!.getHighest(leapPlacements.size + 2)
 
                 return leapReachedXP + leapChampions() * 20
             }
@@ -154,8 +155,9 @@ object GameStateHandler : CoreFeature {
 
             override fun projectedXP(): Int {
                 val killXP = kills * 15
-                val placementXP = XP_TABLE[XPInfo.XPSource.SKY_BATTLE_SOLOS]!!.customStatisticTables["placement"]!!.getLowest(placement)
-                val survivalXP = XP_TABLE[XPInfo.XPSource.SKY_BATTLE_SOLOS]!!.customStatisticTables["survival"]!!.getHighest(timeSurvived)
+                val xpData = XPInfo.XPSource.SKY_BATTLE_SOLOS.xpData
+                val placementXP = xpData.customStatisticTables["placement"]!!.getLowest(placement)
+                val survivalXP = xpData.customStatisticTables["survival"]!!.getHighest(timeSurvived)
 
                 return killXP + max(placementXP, survivalXP)
             }
@@ -182,8 +184,9 @@ object GameStateHandler : CoreFeature {
 
             override fun projectedXP(): Int {
                 val killXP = min(eliminations * 15, 300)
-                val placementXP = XP_TABLE[XPInfo.XPSource.SKY_BATTLE_QUADS]!!.customStatisticTables["placement"]!!.getLowest(survivalPlacement)
-                val survivalXP = XP_TABLE[XPInfo.XPSource.SKY_BATTLE_QUADS]!!.customStatisticTables["survival"]!!.getHighest(timeSurvived)
+                val xpData = XPInfo.XPSource.SKY_BATTLE_QUADS.xpData
+                val placementXP = xpData.customStatisticTables["placement"]!!.getLowest(survivalPlacement)
+                val survivalXP = xpData.customStatisticTables["survival"]!!.getHighest(timeSurvived)
 
                 return killXP + max(placementXP, survivalXP)
             }

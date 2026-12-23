@@ -60,7 +60,7 @@ class CraftingInstructionsDialog(x: Int, y: Int, val blueprint: CraftingInstruct
         time = 0
 
         requirements.forEach { req ->
-            val material = materialFromName(req.first) ?: return@forEach
+            val material = Material.fromName(req.first) ?: return@forEach
             val count = req.second
             val saveMaterial = tempInfinibag[material.label]
 
@@ -128,7 +128,7 @@ class CraftingInstructionsDialog(x: Int, y: Int, val blueprint: CraftingInstruct
             instructionList.forEach craftCheck@ {
                 if (it.type != InstructionType.CRAFT) return@craftCheck
 
-                time += (craftingDuration[it.material] ?: 0) * it.count
+                time += (it.material.craftingDuration?.inWholeSeconds?.toInt() ?: 0) * it.count
             }
         }
 
@@ -151,13 +151,13 @@ class CraftingInstructionsDialog(x: Int, y: Int, val blueprint: CraftingInstruct
             }
         }
 
-        if (Config.values::craftingInstructionsShowGloop.get() || Config.values::craftingInstructionsShowCraftTime.get()) {
+        if (Config.values.craftingInstructionsShowGloop || Config.values.craftingInstructionsShowCraftTime) {
             +StringWidget(Component.literal(""), font)
         }
-        if (Config.values::craftingInstructionsShowGloop.get()) {
+        if (Config.values.craftingInstructionsShowGloop) {
             +StringWidget(Component.literal("Total Gloop: $gloop ").append(mcciTextureComponent("island_items/infinibag/material/gloop")), font)
         }
-        if (time > 0 && Config.values::craftingInstructionsShowCraftTime.get()) {
+        if (time > 0 && Config.values.craftingInstructionsShowCraftTime) {
             +StringWidget(Component.literal("Total Craft Time: ${formatTimeString((time * efficientFusion).toInt())} ").append(
                 Glyphs.getGlyphComponent("_fonts/icon/time.png")), font)
         }

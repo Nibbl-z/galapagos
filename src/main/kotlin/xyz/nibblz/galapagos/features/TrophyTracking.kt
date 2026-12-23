@@ -3,7 +3,6 @@ package xyz.nibblz.galapagos.features
 import kotlinx.serialization.Serializable
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.network.chat.Component
@@ -25,7 +24,7 @@ import xyz.nibblz.galapagos.util.findLore
 import xyz.nibblz.galapagos.util.playMcciSound
 import kotlin.time.Clock
 
-object TrophyTracking : Feature {
+object TrophyTracking : ConfigurableFeature {
     override val id: String = "trophy_tracking"
     override val name: String = "Trophy Tracking"
     override val description: List<Component> = listOf(
@@ -364,7 +363,7 @@ object TrophyTracking : Feature {
         val repTrophyGain = TrophyGain(
             type = TrophyType.STYLE,
             source = TrophySource.ROYAL_REPUTATION,
-            trophies = cosmetic.repPerDonation() * count,
+            trophies = cosmetic.repPerDonation * count,
             timestamp = Clock.System.now().epochSeconds,
             data = cosmetic.name,
             dataCount = count

@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.features
 
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
 import xyz.nibblz.galapagos.Galapagos
@@ -10,7 +9,7 @@ import xyz.nibblz.galapagos.data.Rarity
 import xyz.nibblz.galapagos.data.StylePerk
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 
-object RewardChances : Feature {
+object RewardChances : ConfigurableFeature {
     override val id: String = "reward_chances"
     override val name: String = "Reward Chances"
     override val description: List<Component> = listOf(

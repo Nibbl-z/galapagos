@@ -19,7 +19,7 @@ import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.findLore
 
-object ExchangeUnitPrice : Feature {
+object ExchangeUnitPrice : ConfigurableFeature {
 
     override val id: String = "exchange_unit_price"
     override val name: String = "Island Exchange Unit Price"
@@ -150,7 +150,7 @@ object ExchangeUnitPrice : Feature {
         }
         if (listedPriceIndex == -1) return
 
-        if (item.count != 1 && Config.values::exchangeShowUnitPrice.get()) {
+        if (item.count != 1 && Config.values.exchangeShowUnitPrice) {
             list.add(listedPriceIndex + 1,
                 Component.literal("Unit Price: ").withColor(TextColor.GRAY.value)
                     .append(Glyphs.getGlyphComponent("_fonts/icon/coin.png"))
@@ -158,7 +158,7 @@ object ExchangeUnitPrice : Feature {
             )
         }
 
-        if (soulEquivalent[item] != null && Config.values::exchangeShowSoulEquivalent.get()) {
+        if (soulEquivalent[item] != null && Config.values.exchangeShowSoulEquivalent) {
             val soulUnitPrice = (perUnitPrices[item] ?: 1) / (soulEquivalent[item] ?: 1)
 
             list.add(listedPriceIndex + 1,
@@ -171,7 +171,7 @@ object ExchangeUnitPrice : Feature {
             )
         }
 
-        if (wispEquivalent[item] != null && Config.values::exchangeShowWispEquivalent.get()) {
+        if (wispEquivalent[item] != null && Config.values.exchangeShowWispEquivalent) {
             val wispUnitPrice = (perUnitPrices[item] ?: 1) / (wispEquivalent[item] ?: 1)
 
             list.add(listedPriceIndex + 1,

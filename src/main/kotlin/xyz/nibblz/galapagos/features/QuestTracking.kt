@@ -3,7 +3,6 @@ package xyz.nibblz.galapagos.features
 import kotlinx.serialization.Serializable
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.core.component.DataComponents
@@ -29,7 +28,7 @@ import xyz.nibblz.galapagos.util.getItemCount
 import xyz.nibblz.galapagos.util.playMcciSound
 import kotlin.time.Clock
 
-object QuestTracking : Feature {
+object QuestTracking : ConfigurableFeature {
     override val id: String = "quest_tracking"
     override val name: String = "Quest Tracking"
     override val description: List<Component> = listOf(

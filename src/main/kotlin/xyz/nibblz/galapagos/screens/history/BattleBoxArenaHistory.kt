@@ -7,7 +7,8 @@ import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
-import xyz.nibblz.galapagos.core.GameStateHandler
+import xyz.nibblz.galapagos.config.Config
+import xyz.nibblz.galapagos.features.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.BATTLE_BOX_ARENA_MAP_DEFAULT_KITS
 import xyz.nibblz.galapagos.data.game.BattleBoxArenaCoreKitType
 import xyz.nibblz.galapagos.data.game.BattleBoxKit

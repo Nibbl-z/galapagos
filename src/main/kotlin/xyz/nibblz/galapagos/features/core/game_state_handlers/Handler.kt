@@ -1,4 +1,4 @@
-package xyz.nibblz.galapagos.core.game_state_handlers
+package xyz.nibblz.galapagos.features.core.game_state_handlers
 
 import com.noxcrew.noxesium.core.mcc.ClientboundMccGameStatePacket
 import com.noxcrew.noxesium.core.mcc.ClientboundMccStatisticPacket

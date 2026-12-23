@@ -12,7 +12,6 @@ import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
 import xyz.nibblz.galapagos.data.Area
-import xyz.nibblz.galapagos.data.FISH_PER_AREA
 import xyz.nibblz.galapagos.features.EventFeatures
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 
@@ -29,15 +28,15 @@ class SeaMonstersOrdersDialog(x: Int, y: Int) : Dialog(x, y), Themed by Galapago
             var fishComponent = Component.empty()
             var lines = 0
             it.fish.entries.sortedBy { (fish, _) ->
-                val area = Area.entries.find { area -> FISH_PER_AREA[area]!!.contains(fish) }
-                val rarity = FISH_PER_AREA[area]!![fish]!! // !!!11!!111!!!!!
+                val area = Area.entries.find { area -> area.fish.contains(fish) }
+                val rarity = area!!.fish[fish]!! // !!!11!!111!!!!!
 
                 rarity.ordinal
             }.forEach { (fish, count) ->
                 lines++
 
-                val area = Area.entries.find { area -> FISH_PER_AREA[area]!!.contains(fish) }
-                val rarity = FISH_PER_AREA[area]!![fish]!! // !!!11!!111!!!!!
+                val area = Area.entries.find { area -> area.fish.contains(fish) }
+                val rarity = area!!.fish[fish]!! // !!!11!!111!!!!!
 
                 fishComponent = fishComponent
                     .append(Component.literal("• ").withColor(TextColor.DARK_GRAY.value))
@@ -46,7 +45,7 @@ class SeaMonstersOrdersDialog(x: Int, y: Int) : Dialog(x, y), Themed by Galapago
                     ))
                     .append(Component.literal("/$count "))
                     .append(Component.literal("[$fish] ").withColor(rarity.color))
-                    .append(mcciTextureComponent("island_interface/button/heart/${area!!.heart}"))
+                    .append(mcciTextureComponent("island_interface/button/heart/${area.heart}"))
 
                 if (lines != it.fish.size) {
                     fishComponent = fishComponent.append(Component.literal("\n"))

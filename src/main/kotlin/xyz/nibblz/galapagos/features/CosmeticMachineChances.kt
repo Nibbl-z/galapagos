@@ -1,7 +1,6 @@
 package xyz.nibblz.galapagos.features
 
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -19,7 +18,7 @@ import xyz.nibblz.galapagos.events.ContainerRenderEvent
 import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.util.Glyphs
 
-object CosmeticMachineChances : Feature {
+object CosmeticMachineChances : ConfigurableFeature {
     override val id: String = "cosmetic_machine_chances"
     override val name: String = "Cosmetic Machine Chances"
     override val description: List<Component> = listOf(
@@ -129,10 +128,10 @@ object CosmeticMachineChances : Feature {
                         chance = basicChance / cosmeticCounts[(Pair(it.rarity, it.tag))]!!,
                         isOwned = it.isOwned || blueprintOwned,
                         trophies = it.rarity.trophies,
-                        rep = it.getRep(),
-                        perDonation = it.repPerDonation(),
-                        mythicCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
-                        arcaneCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
+                        rep = it.rep,
+                        perDonation = it.repPerDonation,
+                        mythicCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
+                        arcaneCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
                     )
                 } else Galapagos.logger.warn("Failed to get basic pull chance for ${it.name}")
             }
@@ -145,10 +144,10 @@ object CosmeticMachineChances : Feature {
                         chance = ultimateChance / cosmeticCounts[(Pair(it.rarity, it.tag))]!!,
                         isOwned = it.isOwned || blueprintOwned,
                         trophies = it.rarity.trophies,
-                        rep = it.getRep(),
-                        perDonation = it.repPerDonation(),
-                        mythicCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
-                        arcaneCores = it.bonusCoresPerScavenge() * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
+                        rep = it.rep,
+                        perDonation = it.repPerDonation,
+                        mythicCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 1.0 else 10.0,
+                        arcaneCores = it.bonusCoresPerScavenge * if (it.tag == CosmeticTag.STANDARD) 0.05 else 1.0,
                     )
                 } else Galapagos.logger.warn("Failed to get ultimate pull chance for ${it.name}")
             }
@@ -202,7 +201,7 @@ object CosmeticMachineChances : Feature {
         if(item.itemName.string == "Basic Pull") {
             var index = 13
 
-            if (Config.values::detailedCosmeticMachineChances.get()) {
+            if (Config.values.detailedCosmeticMachineChances) {
                 list[7] = getModifiedChanceTooltip(Rarity.RARE, false)
                 list[8] = getModifiedChanceTooltip(Rarity.EPIC, false)
                 list[9] = getModifiedChanceTooltip(Rarity.LEGENDARY, false)
@@ -214,40 +213,46 @@ object CosmeticMachineChances : Feature {
                 index = 11
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get() || Config.values::showNewRepChancePerPull.get() || Config.values::showTrophiesPerPull.get() || Config.values::showMythicCoresPerPull.get() || Config.values::showArcaneCoresPerPull.get()) {
+            if(
+                Config.values.showNewCosmeticChancePerPull ||
+                Config.values.showNewRepChancePerPull ||
+                Config.values.showTrophiesPerPull ||
+                Config.values.showMythicCoresPerPull ||
+                Config.values.showArcaneCoresPerPull
+            ) {
                 list.add(index, Component.empty())
                 // is this the worlds WORST if statement?
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get()) {
-                list.add(index, basicData.newCosmeticTooltip())
+            if (Config.values.showNewCosmeticChancePerPull) {
+                list.add(index, basicData.newCosmeticTooltip)
                 index++
             }
 
-            if (Config.values::showNewRepChancePerPull.get()) {
-                list.add(index, basicData.newRepTooltip())
+            if (Config.values.showNewRepChancePerPull) {
+                list.add(index, basicData.newRepTooltip)
                 index++
             }
 
-            if (Config.values::showTrophiesPerPull.get()) {
-                list.add(index, basicData.trophiesPerRollTooltip())
+            if (Config.values.showTrophiesPerPull) {
+                list.add(index, basicData.trophiesPerRollTooltip)
                 index++
             }
 
-            if (Config.values::showMythicCoresPerPull.get()) {
-                list.add(index, basicData.mythicCoresPerRollTooltip())
+            if (Config.values.showMythicCoresPerPull) {
+                list.add(index, basicData.mythicCoresPerRollTooltip)
                 index++
             }
 
-            if (Config.values::showArcaneCoresPerPull.get()) {
-                list.add(index, basicData.arcaneCoresPerRollTooltip())
+            if (Config.values.showArcaneCoresPerPull) {
+                list.add(index, basicData.arcaneCoresPerRollTooltip)
             }
         }
 
         if(item.itemName.string == "Ultimate Pull") {
             var index = 13
 
-            if (Config.values::detailedCosmeticMachineChances.get()) {
+            if (Config.values.detailedCosmeticMachineChances) {
                 list[5] = getModifiedChanceTooltip(Rarity.RARE, true)
                 list[6] = getModifiedChanceTooltip(Rarity.EPIC, true)
                 list[7] = getModifiedChanceTooltip(Rarity.LEGENDARY, true)
@@ -264,33 +269,33 @@ object CosmeticMachineChances : Feature {
                 index = 11
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get() || Config.values::showNewRepChancePerPull.get() || Config.values::showTrophiesPerPull.get() || Config.values::showMythicCoresPerPull.get() || Config.values::showArcaneCoresPerPull.get()) {
+            if (Config.values.showNewCosmeticChancePerPull || Config.values.showNewRepChancePerPull || Config.values.showTrophiesPerPull || Config.values.showMythicCoresPerPull || Config.values.showArcaneCoresPerPull) {
                 list.add(index, Component.empty())
                 // is this the worlds WORST if statement? (ultimate + reverb)
             }
 
-            if (Config.values::showNewCosmeticChancePerPull.get()) {
-                list.add(index, ultimateData.newCosmeticTooltip())
+            if (Config.values.showNewCosmeticChancePerPull) {
+                list.add(index, ultimateData.newCosmeticTooltip)
                 index++
             }
 
-            if (Config.values::showNewRepChancePerPull.get()) {
-                list.add(index, ultimateData.newRepTooltip())
+            if (Config.values.showNewRepChancePerPull) {
+                list.add(index, ultimateData.newRepTooltip)
                 index++
             }
 
-            if (Config.values::showTrophiesPerPull.get()) {
-                list.add(index, ultimateData.trophiesPerRollTooltip())
+            if (Config.values.showTrophiesPerPull) {
+                list.add(index, ultimateData.trophiesPerRollTooltip)
                 index++
             }
 
-            if (Config.values::showMythicCoresPerPull.get()) {
-                list.add(index, ultimateData.mythicCoresPerRollTooltip())
+            if (Config.values.showMythicCoresPerPull) {
+                list.add(index, ultimateData.mythicCoresPerRollTooltip)
                 index++
             }
 
-            if (Config.values::showArcaneCoresPerPull.get()) {
-                list.add(index, ultimateData.arcaneCoresPerRollTooltip())
+            if (Config.values.showArcaneCoresPerPull) {
+                list.add(index, ultimateData.arcaneCoresPerRollTooltip)
             }
         }
     }
@@ -302,6 +307,6 @@ object CosmeticMachineChances : Feature {
 
         val data = if (isUltimate) ultimateData else basicData
 
-        data.render(graphics, x, y, w, Config.values::showNewCosmeticChancePerPull.get(), Config.values::showNewRepChancePerPull.get())
+        data.render(graphics, x, y, w, Config.values.showNewCosmeticChancePerPull, Config.values.showNewRepChancePerPull)
     }
 }

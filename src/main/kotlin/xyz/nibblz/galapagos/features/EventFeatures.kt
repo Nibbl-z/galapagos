@@ -19,7 +19,7 @@ import xyz.nibblz.galapagos.util.Vector2
 import xyz.nibblz.galapagos.util.findLore
 import xyz.nibblz.galapagos.util.findLores
 
-object EventFeatures : Feature {
+object EventFeatures : ConfigurableFeature {
     override val id: String = "event_features"
     override val name: String = "Event Features"
     override val description: List<Component> = listOf(

@@ -17,10 +17,12 @@ enum class StarLevel(val level: Int) {
     fun getSprite(): String {
         return "_fonts/icon/stars/${name.lowercase()}"
     }
-}
 
-fun getStarLevelEvolution(level: Int): StarLevel {
-    return StarLevel.entries.findLast { level >= it.level } ?: StarLevel.GRAY
+    companion object {
+        fun getEvolution(level: Int): StarLevel {
+            return StarLevel.entries.findLast { level >= it.level } ?: GRAY
+        }
+    }
 }
 
 enum class StarLevelGame(val statistic: String, val sprite: String, val label: String) {

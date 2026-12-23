@@ -1,9 +1,10 @@
-package xyz.nibblz.galapagos.core
+package xyz.nibblz.galapagos.features.core
 
 import net.minecraft.client.Minecraft
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
 import xyz.nibblz.galapagos.events.ContainerOpenEvent
+import xyz.nibblz.galapagos.features.Feature
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.findLore
 
@@ -13,7 +14,7 @@ import xyz.nibblz.galapagos.util.findLore
 // that automatically Collects Data from the game itself
 // so i dont need to suffer as much when making certain things
 
-object DataCollection : CoreFeature {
+object DataCollection : Feature {
     override fun init() {
         ContainerOpenEvent.EVENT.register { packet -> containerSetSlot(packet) }
     }
