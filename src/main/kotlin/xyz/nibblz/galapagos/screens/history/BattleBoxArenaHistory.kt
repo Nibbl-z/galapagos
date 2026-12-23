@@ -7,53 +7,25 @@ import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
-import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.features.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.BATTLE_BOX_ARENA_MAP_DEFAULT_KITS
 import xyz.nibblz.galapagos.data.game.BattleBoxArenaCoreKitType
 import xyz.nibblz.galapagos.data.game.BattleBoxKit
-import xyz.nibblz.galapagos.data.game.BattleBoxRound
-import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.data.game.bbaKitComponent
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.ui.*
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.getTimeString
-import xyz.nibblz.galapagos.util.percentageToColor
 import kotlin.time.Instant
 
 class BattleBoxArenaHistory : BaseHistory() {
-    data class DataPoint (
-        val win: Boolean,
-        var eliminations: Int,
-        var deaths: Int
-    )
-
-    val mapData: HashMap<String, MutableList<DataPoint>> = hashMapOf()
-    val kills: HashMap<DeathCause, Int> = hashMapOf()
-    val deaths: HashMap<DeathCause, Int> = hashMapOf()
-
     override val game = XPInfo.XPSource.BATTLE_BOX_ARENA
+
+    val stats = BattleBoxStats()
 
     override fun fillHistory(historyContainer: Flow) {
         Galapagos.save.battleBoxArenaHistory.sortedByDescending { it.timestamp }.forEach {
-
-            val dataPoint = DataPoint(
-                it.rounds.count { round -> round == BattleBoxRound.WIN } == 5,
-                it.player?.kills ?: 0,
-                it.player?.deaths ?: 0
-            )
-
-            mapData.putIfAbsent(it.map, mutableListOf())
-            mapData[it.map]?.add(dataPoint)
-//
-//            it.kits.forEach { kit ->
-//                kitData.putIfAbsent(it.kit!!, mutableListOf())
-//                kitData[it.kit]?.add(dataPoint)
-//            }
-//
-            it.killCauses.forEach { cause -> kills[cause] = (kills[cause] ?: 0) + 1 }
-            it.deathCauses.forEach { cause -> deaths[cause] = (deaths[cause] ?: 0) + 1 }
+            stats.update(it)
 
             val container = Flow.horizontal(Sizing.fill(100), Sizing.content())
             container.gap(5)
@@ -179,67 +151,8 @@ class BattleBoxArenaHistory : BaseHistory() {
     }
 
     override fun fillOverview(overview: Flow) {
-        val mapWinRates: HashMap<String, Double> = hashMapOf()
-        val mapsByWinRate = mapData.keys.sortedBy {
-            val data = mapData[it]!!
-            val wins = data.sumOf { data -> if (data.win) 1 else 0 }
-            val losses = data.sumOf { data -> if (!data.win) 1 else 0 }
-            val winRate = wins.toDouble() / (wins + losses).toDouble()
-            if (winRate.isInfinite()) { return@sortedBy -1.0 }
+        Galapagos.logger.info(stats.mapData.mapWinRateData().toString())
 
-            mapWinRates[it] = winRate
-
-            winRate
-        }
-
-        val mapKDR: HashMap<String, Double> = hashMapOf()
-        val mapsByKDR = mapData.keys.sortedBy {
-            val data = mapData[it]!!
-            val kills = data.sumOf { data -> data.eliminations }
-            val deaths = data.sumOf { data -> data.deaths }
-            val kdr = kills.toDouble() / deaths.toDouble()
-            if (kdr.isInfinite()) { return@sortedBy -1.0 }
-
-            mapKDR[it] = kdr
-
-            kdr
-        }
-
-        if (mapsByWinRate.isNotEmpty()) {
-            overview.child(
-                Label(
-                    Component.literal("Best Map (By WLR): ")
-                        .append(Component.literal(mapsByWinRate.last()).withStyle(Style.EMPTY.withBold(true)))
-                        .append(Component.literal(" - "))
-                        .append(Component.literal(
-                            "${Galapagos.decimalFormat.format((mapWinRates[mapsByWinRate.last()] ?: 0.0) * 100.0)}%")
-                            .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()] ?: 0.0))
-                        )
-                ).shadow(true)
-            )
-
-            overview.child(
-                Label(
-                    Component.literal("Best Map (By KDR): ")
-                        .append(Component.literal(mapsByKDR.last()).withStyle(Style.EMPTY.withBold(true)))
-                        .append(Component.literal(" - "))
-                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()] ?: 0.0)}"))
-                ).shadow(true)
-            )
-
-            if (kills.isNotEmpty()) {
-                overview.child(
-                    createCauseGraph(kills, "Kills: ")
-                        .margins(Insets.top(5))
-                )
-            }
-
-            if (deaths.isNotEmpty()) {
-                overview.child(
-                    createCauseGraph(deaths, "Deaths: ")
-                        .margins(Insets.top(3))
-                )
-            }
-        }
+        fillBattleBoxOverview(overview, stats, true)
     }
 }

@@ -4,9 +4,10 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 import net.minecraft.util.ARGB
-import xyz.nibblz.galapagos.features.core.GameStateHandler
+import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.ui.*
+import xyz.nibblz.galapagos.util.percentageToColor
 import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.collections.forEach
@@ -70,68 +71,94 @@ fun createCauseGraph(data: HashMap<DeathCause, Int>, label: String): Flow {
     return root
 }
 
-class PercentRateData<T> {
-    val rates: HashMap<T, Double> = hashMapOf()
+sealed interface DataPoint {
+    val win: Boolean
+}
 
-    fun byRate(map: HashMap<T, Pair<Int, Int>>) = map.keys.sortedBy {
-        val positive = map[it]!!.first
-        val negative = map[it]!!.second
-        val rate = positive.toDouble() / (positive + negative).toDouble()
-        if (rate.isInfinite() || rate.isNaN()) { return@sortedBy -1.0 }
+sealed interface PVPDataPoint : DataPoint {
+    val kills: Int
+    val deaths: Int
+}
+
+data class BasicDataPoint(
+    override val win: Boolean
+) : DataPoint
+
+data class BasicPVPDataPoint(
+    override val kills: Int,
+    override val deaths: Int,
+    override val win: Boolean
+) : PVPDataPoint
+
+enum class RateDataType {
+    PERCENT {
+        override fun getRate(one: Int, two: Int): Double {
+            Galapagos.logger.info("${one.toDouble() / (one + two).toDouble()}")
+            return one.toDouble() / (one + two).toDouble()
+        }
+
+        override fun getComponent(value: Double): Component =
+            Component.literal(
+                "${Galapagos.decimalFormat.format(value * 100.0)}%"
+            ).withColor(percentageToColor(value))
+    },
+    RATIO {
+        override fun getRate(one: Int, two: Int): Double =
+            one.toDouble() / two.toDouble()
+
+        override fun getComponent(value: Double): Component =
+            Component.literal("${Galapagos.decimalFormat.format(value)}")
+    };
+
+    abstract fun getRate(one: Int, two: Int): Double
+    abstract fun getComponent(value: Double): Component
+}
+
+fun <T> Map<T, List<DataPoint>>.mapWinRateData() =
+    mapValuesTo(HashMap()) { (_, data) ->
+        val wins = data.sumOf { if (it.win) 1 else 0 }
+        val losses = data.sumOf { if (!it.win) 1 else 0 }
+
+        wins to losses
+    }
+
+fun <T> Map<T, List<PVPDataPoint>>.mapKDRData() =
+    mapValuesTo(HashMap()) { (_, data) ->
+        val kills = data.sumOf { it.kills }
+        val deaths = data.sumOf { it.deaths }
+
+        kills to deaths
+    }
+
+class RateData<T>(
+    map: HashMap<T, Pair<Int, Int>>,
+    val type: RateDataType,
+    val keyToComponent: ((T) -> Component)? = null,
+) {
+    init {
+        Galapagos.logger.info("RateData received ${map.size} entries: $map")
+    }
+
+    val rates: HashMap<T, Double> = hashMapOf()
+    val sortedRates: List<T> = map.keys.map {
+        val rate = type.getRate(map[it]!!.first, map[it]!!.second)
+        if (rate.isInfinite() || rate.isNaN()) { return@map it to -1.0 }
 
         rates[it] = rate
 
-        rate
+        it to rate
+    }.sortedBy { it.second }.map { it.first }
+
+    fun createBestDataPointLabel(flow: Flow, key: String, value: String) {
+        if (sortedRates.isEmpty()) return
+        if (rates.isEmpty()) return
+
+        flow.child(Label(
+            Component.literal("Best $key (By $value): ")
+                .append(if (keyToComponent != null) keyToComponent(sortedRates.last()) else Component.literal(sortedRates.last().toString()).withStyle(Style.EMPTY.withBold(true)))
+                .append(Component.literal(" - "))
+                .append(type.getComponent(rates[sortedRates.last()]!!))
+        ).shadow(true))
     }
 }
 
-data class SkyBattleDataPoint(
-    val placement: Int,
-    var eliminations: Int,
-    val timeSurvived: Int
-)
-
-data class SkyBattleStats(
-    val mapData: HashMap<String, MutableList<SkyBattleDataPoint>> = hashMapOf(),
-    val kills: HashMap<DeathCause, Int> = hashMapOf(),
-    val deaths: HashMap<DeathCause, Int> = hashMapOf(),
-) {
-    fun update(
-        placement: Int,
-        eliminations: Int,
-        timeSurvived: Int,
-        map: String,
-        killCauses: List<DeathCause>,
-        deathCause: DeathCause,
-    ) {
-        val dataPoint = SkyBattleDataPoint(
-            placement,
-            eliminations,
-            timeSurvived
-        )
-
-        mapData.putIfAbsent(map, mutableListOf())
-        mapData[map]?.add(dataPoint)
-
-        killCauses.forEach { cause -> kills[cause] = (kills[cause] ?: 0) + 1 }
-        if (deathCause != DeathCause.UNKNOWN) deaths[deathCause] = (deaths[deathCause] ?: 0) + 1
-    }
-
-    fun update(game: GameStateHandler.GameState.SkyBattleQuads) = update(
-        game.survivalPlacement,
-        game.eliminations,
-        game.timeSurvived,
-        game.map,
-        game.killCauses,
-        game.deathCause
-    )
-
-    fun update(game: GameStateHandler.GameState.SkyBattleSolo) = update(
-        game.placement,
-        game.kills,
-        game.timeSurvived,
-        game.map,
-        game.killCauses,
-        game.deathCause
-    )
-}

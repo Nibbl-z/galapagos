@@ -173,7 +173,7 @@ object GalapagosCommand : Feature {
                     }
                 }
 
-                literal("sbshistory") {
+                literal("sbqhistory") {
                     executes {
                         Minecraft.getInstance().execute {
                             Minecraft.getInstance().gui.setScreen(SkyBattleQuadsHistory())

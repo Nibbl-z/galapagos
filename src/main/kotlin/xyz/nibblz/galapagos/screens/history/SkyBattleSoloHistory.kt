@@ -12,7 +12,6 @@ import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.ui.*
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.getTimeString
-import xyz.nibblz.galapagos.util.percentageToColor
 import xyz.nibblz.galapagos.util.secondsToTimeString
 import kotlin.time.Instant
 
@@ -118,70 +117,6 @@ class SkyBattleSoloHistory : BaseHistory() {
     }
 
     override fun fillOverview(overview: Flow) {
-        val mapWinRates: HashMap<String, Double> = hashMapOf()
-        val mapsByWinRate = stats.mapData.keys.sortedBy {
-            val data = stats.mapData[it]!!
-            val wins = data.sumOf { data -> if (data.placement == 1) 1 else 0 }
-            val losses = data.sumOf { data -> if (data.placement != 1) 1 else 0 }
-            val winRate = wins.toDouble() / (wins + losses).toDouble()
-            if (winRate.isInfinite()) { return@sortedBy -1.0 }
-
-            mapWinRates[it] = winRate
-
-            winRate
-        }
-
-        val mapKDR: HashMap<String, Double> = hashMapOf()
-        val mapsByKDR = stats.mapData.keys.sortedBy {
-            val data = stats.mapData[it]!!
-            val kills = data.sumOf { data -> data.eliminations }
-            val deaths = data.sumOf { data -> if (data.placement != 1) 1 else 0 }
-            val kdr = kills.toDouble() / deaths.toDouble()
-            if (kdr.isInfinite()) { return@sortedBy -1.0 }
-
-            mapKDR[it] = kdr
-
-            kdr
-        }
-
-        if (!mapsByWinRate.isEmpty()) {
-            overview.child(
-                Label(
-                    Component.literal("Best Map (By WLR): ")
-                        .append(Component.literal(mapsByWinRate.last()).withStyle(Style.EMPTY.withBold(true)))
-                        .append(Component.literal(" - "))
-                        .append(
-                            Component.literal(
-                                "${Galapagos.decimalFormat.format(mapWinRates[mapsByWinRate.last()]!! * 100.0)}%"
-                            )
-                                .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()]!!))
-                        )
-                ).shadow(true)
-            )
-
-            overview.child(
-                Label(
-                    Component.literal("Best Map (By KDR): ")
-                        .append(Component.literal(mapsByKDR.last()).withStyle(Style.EMPTY.withBold(true)))
-                        .append(Component.literal(" - "))
-                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()]!!)}"))
-                ).shadow(true)
-            )
-        }
-
-        if (!stats.kills.isEmpty()) {
-            overview.child(
-                createCauseGraph(stats.kills, "Kills: ")
-                    .margins(Insets.top(5))
-            )
-        }
-
-        if (!stats.deaths.isEmpty()) {
-            overview.child(
-                createCauseGraph(stats.deaths, "Deaths: ")
-                    .margins(Insets.top(3))
-            )
-        }
+        fillSkyBattleOverview(overview, stats)
     }
-
 }

@@ -22,6 +22,18 @@ enum class BattleBoxKit(val label: String, val bbColor: Int, val bbaColor: Int) 
 
     fun bbSprite(): String { return "island_items/battle_box/classic_kit/${name.lowercase()}" }
     fun bbaSprite(): String { return "island_items/battle_box/kit/${name.lowercase()}" }
+
+    val component
+        get() = Component.empty()
+            .append(mcciTextureComponent(bbSprite()))
+            .append(Component.literal(" $label")
+                .withStyle(Style.EMPTY.withBold(true).withColor(bbColor)))
+
+    val bbaComponent
+        get() = Component.empty()
+            .append(mcciTextureComponent(bbaSprite()))
+            .append(Component.literal(" $label")
+                .withStyle(Style.EMPTY.withBold(true).withColor(bbaColor)))
 }
 
 enum class BattleBoxArenaCoreKitType(val label: String) {

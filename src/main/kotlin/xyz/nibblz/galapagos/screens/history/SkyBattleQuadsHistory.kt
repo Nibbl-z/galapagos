@@ -115,7 +115,7 @@ class SkyBattleQuadsHistory : BaseHistory() {
     }
 
     override fun fillOverview(overview: Flow) {
-
+        fillSkyBattleOverview(overview, stats)
     }
 
 }
