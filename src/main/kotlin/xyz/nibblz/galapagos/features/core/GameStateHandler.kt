@@ -130,7 +130,7 @@ object GameStateHandler : Feature {
                 4: 70
                 5: 80
                 6: 90
-                7: 105 ??
+                7: 100
                  */
 
 

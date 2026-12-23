@@ -1,11 +1,8 @@
 package xyz.nibblz.galapagos.screens.history
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
-import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.features.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.BATTLE_BOX_ARENA_MAP_DEFAULT_KITS
@@ -14,9 +11,6 @@ import xyz.nibblz.galapagos.data.game.BattleBoxKit
 import xyz.nibblz.galapagos.data.game.bbaKitComponent
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.ui.*
-import xyz.nibblz.galapagos.util.Glyphs
-import xyz.nibblz.galapagos.util.getTimeString
-import kotlin.time.Instant
 
 class BattleBoxArenaHistory : BaseHistory() {
     override val game = XPInfo.XPSource.BATTLE_BOX_ARENA
@@ -27,37 +21,30 @@ class BattleBoxArenaHistory : BaseHistory() {
         Galapagos.save.battleBoxArenaHistory.sortedByDescending { it.timestamp }.forEach {
             stats.update(it)
 
-            val container = Flow.horizontal(Sizing.fill(100), Sizing.content())
-            container.gap(5)
-            container.verticalAlignment(Alignment.CENTER)
-
-            container.child(Texture(Identifier.fromNamespaceAndPath(Galapagos.MOD_ID, "textures/battle_box_arena/${when(it.map) {
-                "Cargo" -> "cargo"
-                "Cherry Blossom" -> "cherry_blossom"
-                "Classic Unboxed" -> "classic_unboxed"
-                "Courtyard Unboxed" -> "courtyard_unboxed" // Love!
-                "Fusion Core" -> "fusion_core"
-                "Gold Mine Unboxed" -> "gold_mine_unboxed"
-                "Heater" -> "heater"
-                "Penthouse" -> "penthouse"
-                "Platform" -> "platform" // Hate.
-                "Santorini" -> "santorini"
-                "Slay Unboxed" -> "slay_unboxed"
-                "Spaceship Unboxed" -> "spaceship_unboxed"
-                "Street" -> "street"
-                "Train Station Unboxed" -> "train_station_unboxed"
-                else -> "courtyard_unboxed"
-            }}.png"),
-                0, 0, 200, 60, 200, 60
-            ).positioning(Positioning.absolute(0,0)))
-
-            val leftContent = Flow.vertical(Sizing.fill(35), Sizing.content())
-            leftContent.padding(Insets.all(5))
-            container.child(leftContent)
-
-            leftContent.child(Label(Component.literal(it.map))
-                .shadow(true)
+            val card = GameCard(
+                "textures/battle_box_arena/${when(it.map) {
+                    "Cargo" -> "cargo"
+                    "Cherry Blossom" -> "cherry_blossom"
+                    "Classic Unboxed" -> "classic_unboxed"
+                    "Courtyard Unboxed" -> "courtyard_unboxed" // Love!
+                    "Fusion Core" -> "fusion_core"
+                    "Gold Mine Unboxed" -> "gold_mine_unboxed"
+                    "Heater" -> "heater"
+                    "Penthouse" -> "penthouse"
+                    "Platform" -> "platform" // Hate.
+                    "Santorini" -> "santorini"
+                    "Slay Unboxed" -> "slay_unboxed"
+                    "Spaceship Unboxed" -> "spaceship_unboxed"
+                    "Street" -> "street"
+                    "Train Station Unboxed" -> "train_station_unboxed"
+                    else -> "courtyard_unboxed"
+                }}.png",
+                it.map,
+                40,
+                60
             )
+
+            // scores and rank point chance (eg. 5-3 - +35 RP)
 
             val scores = GameStateHandler.GameState.BattleBoxArena.getScores(it)
             val roundsComponent = Component.empty()
@@ -73,17 +60,11 @@ class BattleBoxArenaHistory : BaseHistory() {
                     .append(Component.literal(" RP").withColor(TextColor.GRAY.value))
 
 
-            leftContent.child(Label(roundsComponent).shadow(true))
+            card.left.child(Label(roundsComponent).shadow(true))
 
-            val date = Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
+            card.addTimeLabel(it.timestamp)
 
-            leftContent.child(Label(Component.literal(
-                "${date.month.name.lowercase().replaceFirstChar { char -> char.uppercase() }} ${date.day}, ${date.year}\n${date.getTimeString()}"
-            ).withColor(TextColor.GRAY.value)).margins(Insets.top(10)))
-
-            val rightContent = Flow.vertical(Sizing.fill(65), Sizing.content())
-            rightContent.padding(Insets.all(5))
-            container.child(rightContent)
+            // main kit used + other kit breaks/kits chosen in the game
 
             val kits: HashMap<Pair<BattleBoxKit, BattleBoxArenaCoreKitType>, Int> = hashMapOf()
 
@@ -95,7 +76,7 @@ class BattleBoxArenaHistory : BaseHistory() {
             val mainKit = kits.entries.maxByOrNull { kit -> kit.value }
 
             if (mainKit != null) {
-                rightContent.child(
+                card.right.child(
                     Label(
                         with(Component.literal("Kit: ")) {
                             append(bbaKitComponent(mainKit.key.first, mainKit.key.second))
@@ -116,37 +97,12 @@ class BattleBoxArenaHistory : BaseHistory() {
             }
 
             val playerStats = it.player
-
-            rightContent.child(
-                Label(
-                    Component.literal("${playerStats?.kills} ")
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/kills.png"))
-                        .append(Component.literal(" ${playerStats?.deaths} "))
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/skull_small.png"))
-                        .append(Component.literal(" ${playerStats?.assists} "))
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/assists.png"))
-                )
-            )
-
             val indivPlacement = it.getPlacement(true)
 
-            rightContent.child(
-                Label(
-                    Component.literal("${playerStats?.score} ")
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/score_point.png"))
-                        .append(Component.literal(" - ").withColor(TextColor.DARK_GRAY.value))
-                        .append(when(indivPlacement) {
-                            1 -> Component.literal("1st").withColor(TextColor.YELLOW.value).withStyle(Style.EMPTY.withBold(true))
-                            2 -> Component.literal("2nd").withColor(0x95879c).withStyle(Style.EMPTY.withBold(true))
-                            3 -> Component.literal("3rd").withColor(0xe69840).withStyle(Style.EMPTY.withBold(true))
-                            else -> Component.literal("${indivPlacement}th").withColor(TextColor.WHITE.value)
-                        })
-                )
-            )
+            card.addKDA(playerStats?.kills, playerStats?.deaths, playerStats?.assists)
+            card.addIndividualScore(playerStats?.score ?: 0, indivPlacement)
 
-            container.surface(Surface.VANILLA_TRANSLUCENT)
-
-            historyContainer.child(container)
+            historyContainer.child(card.container)
         }
     }
 
