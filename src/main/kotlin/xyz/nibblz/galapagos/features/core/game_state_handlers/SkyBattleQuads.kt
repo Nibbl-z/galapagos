@@ -10,7 +10,6 @@ import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.util.getBossbarLines
 import xyz.nibblz.galapagos.util.getInt
-import kotlin.math.max
 import kotlin.text.contains
 
 object SkyBattleQuads : Handler {
@@ -59,8 +58,6 @@ object SkyBattleQuads : Handler {
         } else {
             state.killCauses.add(cause)
         }
-
-
     }
 
     override fun update() {
@@ -90,6 +87,6 @@ object SkyBattleQuads : Handler {
 
         Galapagos.logger.info("timer: $minutes:$seconds")
 
-        state.timeSurvived = max(state.timeSurvived, 300 - (minutes * 60 + seconds))
+        state.timeSurvived = 300 - (minutes * 60 + seconds)
     }
 }

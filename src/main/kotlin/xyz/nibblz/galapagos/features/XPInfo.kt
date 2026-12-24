@@ -41,6 +41,7 @@ import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.mixin.HudAccessor
 import xyz.nibblz.galapagos.screens.history.BattleBoxArenaHistory
 import xyz.nibblz.galapagos.screens.history.BattleBoxHistory
+import xyz.nibblz.galapagos.screens.history.SkyBattleQuadsHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleSoloHistory
 import xyz.nibblz.galapagos.util.Glyphs
 import xyz.nibblz.galapagos.util.Vector2
@@ -107,6 +108,7 @@ object XPInfo : ConfigurableFeature {
             "Sky Battle",
             StarLevelGame.SKY_BATTLE,
             SkyBattleQuads,
+            SkyBattleQuadsHistory::class,
             xpData = XPData(
                 customStatisticTables = hashMapOf(
                     "survival" to hashMapOf(

@@ -130,7 +130,7 @@ object GameStateHandler : Feature {
                 4: 70
                 5: 80
                 6: 90
-                7: 105 ??
+                7: 100
                  */
 
 
@@ -148,18 +148,19 @@ object GameStateHandler : Feature {
             var timeSurvived: Int = 0
             var deathCause: DeathCause = DeathCause.UNKNOWN
             var killCauses: MutableList<DeathCause> = mutableListOf()
+            val kills: Int
+                get() = player?.kills ?: 0
+            val placement: Int
+                get() = player?.placement ?: 8
 
             override fun projectedXP(): Int {
-                val killXP = kills() * 15
+                val killXP = kills * 15
                 val xpData = XPInfo.XPSource.SKY_BATTLE_SOLOS.xpData
-                val placementXP = xpData.customStatisticTables["placement"]!!.getLowest(getPlacement())
+                val placementXP = xpData.customStatisticTables["placement"]!!.getLowest(placement)
                 val survivalXP = xpData.customStatisticTables["survival"]!!.getHighest(timeSurvived)
 
                 return killXP + max(placementXP, survivalXP)
             }
-
-            fun kills() = players.find { it.username == Minecraft.getInstance().user.name }?.kills ?: 0
-            fun getPlacement() = players.find { it.username == Minecraft.getInstance().user.name }?.placement ?: 8
         }
 
         @Serializable
@@ -171,6 +172,8 @@ object GameStateHandler : Feature {
             val kills: Int
                 get() = killCauses.size
             var assists: Int = 0
+            val eliminations: Int
+                get() = kills + assists
             var outlastedPlayers: Int = 0
 
             val survivalPlacement: Int
@@ -180,12 +183,10 @@ object GameStateHandler : Feature {
             var totalTeams = 0
 
             override fun projectedXP(): Int {
-                val killXP = min((kills + assists) * 15, 300)
+                val killXP = min(eliminations * 15, 300)
                 val xpData = XPInfo.XPSource.SKY_BATTLE_QUADS.xpData
                 val placementXP = xpData.customStatisticTables["placement"]!!.getLowest(survivalPlacement)
                 val survivalXP = xpData.customStatisticTables["survival"]!!.getHighest(timeSurvived)
-
-                Galapagos.logger.info("$killXP, $survivalPlacement - $placementXP, $timeSurvived - $survivalXP")
 
                 return killXP + max(placementXP, survivalXP)
             }
@@ -193,9 +194,9 @@ object GameStateHandler : Feature {
 
         @Serializable
         class Plobby(override var players: List<BasicPlayerState> = listOf()) : GameState<BasicPlayerState>() {
-            var timeStarted: Long = Clock.System.now().epochSeconds
-            var playerCount: Int = 0
-            var spectating: Boolean = false
+//            var timeStarted: Long = Clock.System.now().epochSeconds
+//            var playerCount: Int = 0
+//            var spectating: Boolean = false
 
             override fun projectedXP(): Int {
                 // i thought this would be easy but id have to keep track of being alive in like everything i think :sob:
@@ -215,17 +216,14 @@ object GameStateHandler : Feature {
             }
         }
 
-        fun getScore(): Int {
-            return players.find { it.username == Minecraft.getInstance().user.name }?.score ?: -1
-        }
+        val player: T?
+            get() = players.find { it.username == Minecraft.getInstance().user.name }
 
-        fun getPlayer(): T? {
-            return players.find { it.username == Minecraft.getInstance().user.name }
-        }
+        val score: Int
+            get() = player?.score ?: -1
 
         fun getPlacement(incrementTies: Boolean): Int {
             var placement = 1
-            val score = getScore()
 
             players.filter { it.username != Minecraft.getInstance().user.name }.forEach {
                 if (incrementTies) {

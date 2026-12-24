@@ -9,7 +9,7 @@ import xyz.nibblz.galapagos.ui.*
 import xyz.nibblz.galapagos.util.mcciTextureComponent
 
 abstract class BaseHistory : LayoutScreen() {
-    open val game: XPInfo.XPSource = XPInfo.XPSource.BATTLE_BOX_QUADS
+    abstract val game: XPInfo.XPSource
     abstract fun fillHistory(historyContainer: Flow)
     abstract fun fillOverview(overview: Flow)
 

@@ -1,94 +1,52 @@
 package xyz.nibblz.galapagos.screens.history
 
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
-import kotlinx.datetime.toLocalDateTime
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
-import net.minecraft.resources.Identifier
 import xyz.nibblz.galapagos.Galapagos
-import xyz.nibblz.galapagos.config.Config
 import xyz.nibblz.galapagos.features.core.GameStateHandler
 import xyz.nibblz.galapagos.data.game.BATTLE_BOX_ARENA_MAP_DEFAULT_KITS
 import xyz.nibblz.galapagos.data.game.BattleBoxArenaCoreKitType
 import xyz.nibblz.galapagos.data.game.BattleBoxKit
-import xyz.nibblz.galapagos.data.game.BattleBoxRound
-import xyz.nibblz.galapagos.data.game.DeathCause
 import xyz.nibblz.galapagos.data.game.bbaKitComponent
 import xyz.nibblz.galapagos.features.XPInfo
 import xyz.nibblz.galapagos.ui.*
-import xyz.nibblz.galapagos.util.Glyphs
-import xyz.nibblz.galapagos.util.percentageToColor
-import kotlin.time.Instant
 
 class BattleBoxArenaHistory : BaseHistory() {
-    data class DataPoint (
-        val win: Boolean,
-        var eliminations: Int,
-        var deaths: Int
-    )
-
-    val mapData: HashMap<String, MutableList<DataPoint>> = hashMapOf()
-    val kills: HashMap<DeathCause, Int> = hashMapOf()
-    val deaths: HashMap<DeathCause, Int> = hashMapOf()
-
     override val game = XPInfo.XPSource.BATTLE_BOX_ARENA
+
+    val stats = BattleBoxStats()
 
     override fun fillHistory(historyContainer: Flow) {
         Galapagos.save.battleBoxArenaHistory.sortedByDescending { it.timestamp }.forEach {
+            stats.update(it)
 
-            val dataPoint = DataPoint(
-                it.rounds.count { round -> round == BattleBoxRound.WIN } == 5,
-                it.getPlayer()?.kills ?: 0,
-                it.getPlayer()?.deaths ?: 0
+            val card = GameCard(
+                "textures/battle_box_arena/${when(it.map) {
+                    "Cargo" -> "cargo"
+                    "Cherry Blossom" -> "cherry_blossom"
+                    "Classic Unboxed" -> "classic_unboxed"
+                    "Courtyard Unboxed" -> "courtyard_unboxed" // Love!
+                    "Fusion Core" -> "fusion_core"
+                    "Gold Mine Unboxed" -> "gold_mine_unboxed"
+                    "Heater" -> "heater"
+                    "Penthouse" -> "penthouse"
+                    "Platform" -> "platform" // Hate.
+                    "Santorini" -> "santorini"
+                    "Slay Unboxed" -> "slay_unboxed"
+                    "Spaceship Unboxed" -> "spaceship_unboxed"
+                    "Street" -> "street"
+                    "Train Station Unboxed" -> "train_station_unboxed"
+                    "Marine Investigation Station" -> "marine_investigation_station"
+                    "Trenches Unboxed" -> "trenches_unboxed"
+                    else -> "courtyard_unboxed"
+                }}.png",
+                it.map,
+                40,
+                60
             )
 
-            mapData.putIfAbsent(it.map, mutableListOf())
-            mapData[it.map]?.add(dataPoint)
-//
-//            it.kits.forEach { kit ->
-//                kitData.putIfAbsent(it.kit!!, mutableListOf())
-//                kitData[it.kit]?.add(dataPoint)
-//            }
-//
-            it.killCauses.forEach { cause -> kills[cause] = (kills[cause] ?: 0) + 1 }
-            it.deathCauses.forEach { cause -> deaths[cause] = (deaths[cause] ?: 0) + 1 }
-
-            val container = Flow.horizontal(Sizing.fill(100), Sizing.content())
-            container.gap(5)
-            container.verticalAlignment(Alignment.CENTER)
-
-            container.child(Texture(Identifier.fromNamespaceAndPath(Galapagos.MOD_ID, "textures/battle_box_arena/${when(it.map) {
-                "Cargo" -> "cargo"
-                "Cherry Blossom" -> "cherry_blossom"
-                "Classic Unboxed" -> "classic_unboxed"
-                "Courtyard Unboxed" -> "courtyard_unboxed" // Love!
-                "Fusion Core" -> "fusion_core"
-                "Gold Mine Unboxed" -> "gold_mine_unboxed"
-                "Heater" -> "heater"
-                "Penthouse" -> "penthouse"
-                "Platform" -> "platform" // Hate.
-                "Santorini" -> "santorini"
-                "Slay Unboxed" -> "slay_unboxed"
-                "Spaceship Unboxed" -> "spaceship_unboxed"
-                "Street" -> "street"
-                "Train Station Unboxed" -> "train_station_unboxed"
-                else -> "courtyard_unboxed"
-            }}.png"),
-                0, 0, 200, 60, 200, 60
-            ).positioning(Positioning.absolute(0,0)))
-
-            val leftContent = Flow.vertical(Sizing.fill(35), Sizing.content())
-            leftContent.padding(Insets.all(5))
-            container.child(leftContent)
-
-            leftContent.child(Label(Component.literal(it.map))
-                .shadow(true)
-            )
+            // scores and rank point chance (eg. 5-3 - +35 RP)
 
             val scores = GameStateHandler.GameState.BattleBoxArena.getScores(it)
             val roundsComponent = Component.empty()
@@ -104,31 +62,11 @@ class BattleBoxArenaHistory : BaseHistory() {
                     .append(Component.literal(" RP").withColor(TextColor.GRAY.value))
 
 
-            leftContent.child(Label(roundsComponent).shadow(true))
+            card.left.child(Label(roundsComponent).shadow(true))
 
-            val date = Instant.fromEpochSeconds(it.timestamp).toLocalDateTime(TimeZone.currentSystemDefault())
+            card.addTimeLabel(it.timestamp)
 
-            val time = if (!Config.values.twentyFourHourTime) {
-                date.time.format(LocalTime.Format {
-                    amPmHour(Padding.NONE)
-                    char(':')
-                    minute()
-                    char(':')
-                    second()
-                    char(' ')
-                    amPmMarker("AM", "PM")
-                })
-            } else {
-                date.time.toString()
-            }
-
-            leftContent.child(Label(Component.literal(
-                "${date.month.name.lowercase().replaceFirstChar { char -> char.uppercase() }} ${date.day}, ${date.year}\n$time"
-            ).withColor(TextColor.GRAY.value)).margins(Insets.top(10)))
-
-            val rightContent = Flow.vertical(Sizing.fill(65), Sizing.content())
-            rightContent.padding(Insets.all(5))
-            container.child(rightContent)
+            // main kit used + other kit breaks/kits chosen in the game
 
             val kits: HashMap<Pair<BattleBoxKit, BattleBoxArenaCoreKitType>, Int> = hashMapOf()
 
@@ -140,7 +78,7 @@ class BattleBoxArenaHistory : BaseHistory() {
             val mainKit = kits.entries.maxByOrNull { kit -> kit.value }
 
             if (mainKit != null) {
-                rightContent.child(
+                card.right.child(
                     Label(
                         with(Component.literal("Kit: ")) {
                             append(bbaKitComponent(mainKit.key.first, mainKit.key.second))
@@ -160,103 +98,19 @@ class BattleBoxArenaHistory : BaseHistory() {
                 )
             }
 
-            val playerStats = it.getPlayer()
-
-            rightContent.child(
-                Label(
-                    Component.literal("${playerStats?.kills} ")
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/kills.png"))
-                        .append(Component.literal(" ${playerStats?.deaths} "))
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/skull_small.png"))
-                        .append(Component.literal(" ${playerStats?.assists} "))
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/assists.png"))
-                )
-            )
-
+            val playerStats = it.player
             val indivPlacement = it.getPlacement(true)
 
-            rightContent.child(
-                Label(
-                    Component.literal("${playerStats?.score} ")
-                        .append(Glyphs.getGlyphComponent("_fonts/icon/score_point.png"))
-                        .append(Component.literal(" - ").withColor(TextColor.DARK_GRAY.value))
-                        .append(when(indivPlacement) {
-                            1 -> Component.literal("1st").withColor(TextColor.YELLOW.value).withStyle(Style.EMPTY.withBold(true))
-                            2 -> Component.literal("2nd").withColor(0x95879c).withStyle(Style.EMPTY.withBold(true))
-                            3 -> Component.literal("3rd").withColor(0xe69840).withStyle(Style.EMPTY.withBold(true))
-                            else -> Component.literal("${indivPlacement}th").withColor(TextColor.WHITE.value)
-                        })
-                )
-            )
+            card.addKDA(playerStats?.kills, playerStats?.deaths, playerStats?.assists)
+            card.addIndividualScore(playerStats?.score ?: 0, indivPlacement)
 
-            container.surface(Surface.VANILLA_TRANSLUCENT)
-
-            historyContainer.child(container)
+            historyContainer.child(card.container)
         }
     }
 
     override fun fillOverview(overview: Flow) {
-        val mapWinRates: HashMap<String, Double> = hashMapOf()
-        val mapsByWinRate = mapData.keys.sortedBy {
-            val data = mapData[it]!!
-            val wins = data.sumOf { data -> if (data.win) 1 else 0 }
-            val losses = data.sumOf { data -> if (!data.win) 1 else 0 }
-            val winRate = wins.toDouble() / (wins + losses).toDouble()
-            if (winRate.isInfinite()) { return@sortedBy -1.0 }
+        Galapagos.logger.info(stats.mapData.mapWinRateData().toString())
 
-            mapWinRates[it] = winRate
-
-            winRate
-        }
-
-        val mapKDR: HashMap<String, Double> = hashMapOf()
-        val mapsByKDR = mapData.keys.sortedBy {
-            val data = mapData[it]!!
-            val kills = data.sumOf { data -> data.eliminations }
-            val deaths = data.sumOf { data -> data.deaths }
-            val kdr = kills.toDouble() / deaths.toDouble()
-            if (kdr.isInfinite()) { return@sortedBy -1.0 }
-
-            mapKDR[it] = kdr
-
-            kdr
-        }
-
-        if (mapsByWinRate.isNotEmpty()) {
-            overview.child(
-                Label(
-                    Component.literal("Best Map (By WLR): ")
-                        .append(Component.literal(mapsByWinRate.last()).withStyle(Style.EMPTY.withBold(true)))
-                        .append(Component.literal(" - "))
-                        .append(Component.literal(
-                            "${Galapagos.decimalFormat.format((mapWinRates[mapsByWinRate.last()] ?: 0.0) * 100.0)}%")
-                            .withColor(percentageToColor(mapWinRates[mapsByWinRate.last()] ?: 0.0))
-                        )
-                ).shadow(true)
-            )
-
-            overview.child(
-                Label(
-                    Component.literal("Best Map (By KDR): ")
-                        .append(Component.literal(mapsByKDR.last()).withStyle(Style.EMPTY.withBold(true)))
-                        .append(Component.literal(" - "))
-                        .append(Component.literal("${Galapagos.decimalFormat.format(mapKDR[mapsByKDR.last()] ?: 0.0)}"))
-                ).shadow(true)
-            )
-
-            if (kills.isNotEmpty()) {
-                overview.child(
-                    createCauseGraph(kills, "Kills: ")
-                        .margins(Insets.top(5))
-                )
-            }
-
-            if (deaths.isNotEmpty()) {
-                overview.child(
-                    createCauseGraph(deaths, "Deaths: ")
-                        .margins(Insets.top(3))
-                )
-            }
-        }
+        fillBattleBoxOverview(overview, stats, true)
     }
 }
