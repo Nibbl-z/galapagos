@@ -37,6 +37,8 @@ class BattleBoxArenaHistory : BaseHistory() {
                     "Spaceship Unboxed" -> "spaceship_unboxed"
                     "Street" -> "street"
                     "Train Station Unboxed" -> "train_station_unboxed"
+                    "Marine Investigation Station" -> "marine_investigation_station"
+                    "Trenches Unboxed" -> "trenches_unboxed"
                     else -> "courtyard_unboxed"
                 }}.png",
                 it.map,

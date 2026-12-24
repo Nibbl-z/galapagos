@@ -159,12 +159,29 @@ fun createSkyBattleGameCard(game: GameStateHandler.GameState.SkyBattleQuads): Ga
     }
 
     return createSkyBattleGameCard(
-        "bleh",
+        "textures/sky_battle_quads/${when(game.map) {
+            "Candy Land" -> "candy_land"
+            "Red House" -> "red_house"
+            "Celestial" -> "celestial"
+            "Grasslands" -> "grasslands"
+            "Valhalla" -> "valhalla"
+            "Blue House" -> "blue_house"
+            "Loothaven" -> "loothaven"
+            "Greenhouse" -> "greenhouse"
+            "Sandcastle" -> "sandcastle"
+            "Yellow House" -> "yellow_house"
+            "Tropical" -> "tropical"
+            "Fairy Ring" -> "fairy_ring"
+            "Palace" -> "palace"
+            "Winter Circus" -> "winter_circus"
+            "Winter Lodge" -> "winter_lodge"
+            else -> "yellow_house"
+        }}.png",
         game.map,
         game.timeSurvived,
         game.timestamp,
         gameKills,
-        null,
+        game.assists,
         game.deathCause,
         game.survivalPlacement
     )

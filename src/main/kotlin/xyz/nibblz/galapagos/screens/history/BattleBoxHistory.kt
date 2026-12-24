@@ -43,6 +43,8 @@ class BattleBoxHistory : BaseHistory() {
                 "Forts" -> "forts"
                 "Santa's Slay" -> "santas_slay"
                 "Ice Fishing" -> "ice_fishing"
+                "Fissure" -> "fissure"
+                "Ice Breaker" -> "ice_breaker"
                 else -> "canal"
             }}.png", it.map)
 
