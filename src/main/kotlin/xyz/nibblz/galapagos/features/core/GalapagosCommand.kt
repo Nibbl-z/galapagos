@@ -17,6 +17,7 @@ import xyz.nibblz.galapagos.mixin.PlayerTabOverlayAccessor
 import xyz.nibblz.galapagos.screens.*
 import xyz.nibblz.galapagos.screens.history.BattleBoxArenaHistory
 import xyz.nibblz.galapagos.screens.history.BattleBoxHistory
+import xyz.nibblz.galapagos.screens.history.ParkourWarriorSurvivorHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleQuadsHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleSoloHistory
 import xyz.nibblz.galapagos.util.Command
@@ -177,6 +178,14 @@ object GalapagosCommand : Feature {
                     executes {
                         Minecraft.getInstance().execute {
                             Minecraft.getInstance().gui.setScreen(SkyBattleQuadsHistory())
+                        }
+                    }
+                }
+
+                literal("pkwshistory") {
+                    executes {
+                        Minecraft.getInstance().execute {
+                            Minecraft.getInstance().gui.setScreen(ParkourWarriorSurvivorHistory())
                         }
                     }
                 }

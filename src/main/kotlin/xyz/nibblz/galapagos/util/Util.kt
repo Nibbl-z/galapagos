@@ -24,6 +24,15 @@ fun formatTimeString(seconds: Int): String {
     return "${if (hours > 0) "${hours}h${if (minutes > 0) " " else ""}" else ""}${if (minutes > 0) "${minutes}m" else ""}"
 }
 
+fun formatTickString(ticks: Int): String {
+    val seconds = ticks / 20
+    val minutes = (seconds / 60)
+    val remainingSeconds = seconds - (minutes * 60)
+    val remainingTicks = ticks % 20
+
+    return "${if (minutes < 10) "0" else ""}$minutes:${if (remainingSeconds < 10) "0" else ""}$remainingSeconds.${(remainingTicks * 50).toString().padStart(3, '0')}"
+}
+
 fun HashMap<Int, Int>.getHighest(value: Int): Int {
     return get(keys.sorted().lastOrNull { value >= it }) ?: get(keys.minOf { it })!!
 }

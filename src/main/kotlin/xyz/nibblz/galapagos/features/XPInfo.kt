@@ -41,6 +41,7 @@ import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.mixin.HudAccessor
 import xyz.nibblz.galapagos.screens.history.BattleBoxArenaHistory
 import xyz.nibblz.galapagos.screens.history.BattleBoxHistory
+import xyz.nibblz.galapagos.screens.history.ParkourWarriorSurvivorHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleQuadsHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleSoloHistory
 import xyz.nibblz.galapagos.util.Glyphs
@@ -275,6 +276,7 @@ object XPInfo : ConfigurableFeature {
             "Parkour Warrior Survivor",
             StarLevelGame.PARKOUR_WARRIOR,
             ParkourWarriorSurvivor,
+            ParkourWarriorSurvivorHistory::class,
             xpData = XPData(
                 basicStatisticTable = hashMapOf(
                     "pw_survival_final_duel_wins" to 350

@@ -80,7 +80,7 @@ fun createCauseGraph(data: HashMap<DeathCause, Int>, label: String): Flow {
 }
 
 class GameCard(
-    bgTexture: String,
+    bgTexture: String? = null,
     mapName: String? = null,
     leftSize: Int = 50,
     rightSize: Int = 50
@@ -93,10 +93,12 @@ class GameCard(
         container.gap(5)
         container.verticalAlignment(Alignment.CENTER)
 
-        container.child(Texture(
-            Identifier.fromNamespaceAndPath(Galapagos.MOD_ID, bgTexture),
-        0, 0, 200, 60, 200, 60)
-            .positioning(Positioning.absolute(0,0)))
+        if (bgTexture != null) {
+            container.child(Texture(
+                Identifier.fromNamespaceAndPath(Galapagos.MOD_ID, bgTexture),
+            0, 0, 200, 60, 200, 60)
+                .positioning(Positioning.absolute(0,0)))
+        }
 
         left = Flow.vertical(Sizing.fill(leftSize), Sizing.content())
         left.padding(Insets.all(5))
