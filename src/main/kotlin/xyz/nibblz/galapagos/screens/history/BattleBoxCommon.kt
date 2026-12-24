@@ -1,6 +1,5 @@
 package xyz.nibblz.galapagos.screens.history
 
-import xyz.nibblz.galapagos.Galapagos
 import xyz.nibblz.galapagos.data.game.BattleBoxKit
 import xyz.nibblz.galapagos.data.game.BattleBoxRound
 import xyz.nibblz.galapagos.data.game.DeathCause
@@ -61,7 +60,6 @@ data class BattleBoxStats(
 
 fun fillBattleBoxOverview(overview: Flow, stats: BattleBoxStats, arena: Boolean = false) {
     val mapWinRateData = RateData(stats.mapData.mapWinRateData(), RateDataType.PERCENT)
-    Galapagos.logger.info(mapWinRateData.rates.toString())
     val mapKDRData = RateData(stats.mapData.mapKDRData(), RateDataType.RATIO)
     val kitWinRateData = RateData(stats.kitData.mapWinRateData(), RateDataType.PERCENT) { if (arena) it.bbaComponent else it.component }
     val kitKDRData = RateData(stats.kitData.mapKDRData(), RateDataType.RATIO) { if (arena) it.bbaComponent else it.component }

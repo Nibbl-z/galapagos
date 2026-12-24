@@ -143,8 +143,8 @@ class GameCard(
         }))
     }
 
-    fun addIndividualScore(score: Int, placement: Int) {
-        right.child(Label(
+    fun addIndividualScore(score: Int, placement: Int, side: Flow = right) {
+        side.child(Label(
             Component.literal("$score ")
                 .append(Glyphs.getGlyphComponent("_fonts/icon/score_point.png"))
                 .append(Component.literal(" - ").withColor(TextColor.DARK_GRAY.value))
@@ -230,10 +230,6 @@ class RateData<T>(
     val type: RateDataType,
     val keyToComponent: ((T) -> Component)? = null,
 ) {
-    init {
-        Galapagos.logger.info("RateData received ${map.size} entries: $map")
-    }
-
     val rates: HashMap<T, Double> = hashMapOf()
     val sortedRates: List<T> = map.keys.map {
         val rate = type.getRate(map[it]!!.first, map[it]!!.second)

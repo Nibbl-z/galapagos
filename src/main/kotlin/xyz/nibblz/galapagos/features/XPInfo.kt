@@ -41,6 +41,7 @@ import xyz.nibblz.galapagos.events.SlotClickEvent
 import xyz.nibblz.galapagos.mixin.HudAccessor
 import xyz.nibblz.galapagos.screens.history.BattleBoxArenaHistory
 import xyz.nibblz.galapagos.screens.history.BattleBoxHistory
+import xyz.nibblz.galapagos.screens.history.HoleInTheWallHistory
 import xyz.nibblz.galapagos.screens.history.ParkourWarriorSurvivorHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleQuadsHistory
 import xyz.nibblz.galapagos.screens.history.SkyBattleSoloHistory
@@ -236,6 +237,7 @@ object XPInfo : ConfigurableFeature {
             "Hole in the Wall",
             StarLevelGame.HOLE_IN_THE_WALL,
             HoleInTheWall,
+            HoleInTheWallHistory::class,
             xpData = XPData(
                 customStatisticTables = hashMapOf(
                     "placement" to hashMapOf(

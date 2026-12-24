@@ -25,7 +25,7 @@ class ParkourWarriorSurvivorHistory : BaseHistory() {
     var totalObstacles: Int = 0
 
     override fun fillHistory(historyContainer: Flow) {
-        Galapagos.save.parkourWarriorSurvivorHistory.forEach {
+        Galapagos.save.parkourWarriorSurvivorHistory.sortedByDescending { it.timestamp }.forEach {
             leapReachStats[it.leapPlacements.size] = (leapReachStats[it.leapPlacements.size] ?: 0) + 1
             totalEliminations += it.playersEliminated
             totalObstacles += it.obstaclesCompleted
@@ -82,24 +82,24 @@ class ParkourWarriorSurvivorHistory : BaseHistory() {
     }
 
     override fun fillOverview(overview: Flow) {
-        overview.child(Label(Component.empty().also {
-            it.append(Component.literal("Total Eliminations: "))
-            it.append(Component.literal("$totalEliminations ").withStyle(Style.EMPTY.withBold(true)))
-            it.append(Glyphs.getGlyphComponent("_fonts/icon/kills.png"))
-            it.append(Component.literal(" (Avg. per game: "))
-            it.append(Component.literal("${Galapagos.decimalFormat.format(totalEliminations.toDouble() / Galapagos.save.parkourWarriorSurvivorHistory.size.toDouble())} ").withStyle(Style.EMPTY.withBold(true)))
-            it.append(Glyphs.getGlyphComponent("_fonts/icon/kills.png"))
-            it.append(Component.literal(")"))
+        overview.child(Label(Component.empty().apply {
+            append(Component.literal("Total Eliminations: "))
+            append(Component.literal("$totalEliminations ").withStyle(Style.EMPTY.withBold(true)))
+            append(Glyphs.getGlyphComponent("_fonts/icon/kills.png"))
+            append(Component.literal(" (Avg. per game: "))
+            append(Component.literal("${Galapagos.decimalFormat.format(totalEliminations.toDouble() / Galapagos.save.parkourWarriorSurvivorHistory.size.toDouble())} ").withStyle(Style.EMPTY.withBold(true)))
+            append(Glyphs.getGlyphComponent("_fonts/icon/kills.png"))
+            append(Component.literal(")"))
         }))
 
-        overview.child(Label(Component.empty().also {
-            it.append(Component.literal("Total Obstacles: "))
-            it.append(Component.literal("$totalObstacles ").withStyle(Style.EMPTY.withBold(true)))
-            it.append(Glyphs.getGlyphComponent("_fonts/icon/flag.png"))
-            it.append(Component.literal(" (Avg. per game: "))
-            it.append(Component.literal("${Galapagos.decimalFormat.format(totalObstacles.toDouble() / Galapagos.save.parkourWarriorSurvivorHistory.size.toDouble())} ").withStyle(Style.EMPTY.withBold(true)))
-            it.append(Glyphs.getGlyphComponent("_fonts/icon/flag.png"))
-            it.append(Component.literal(")"))
+        overview.child(Label(Component.empty().apply {
+            append(Component.literal("Total Obstacles: "))
+            append(Component.literal("$totalObstacles ").withStyle(Style.EMPTY.withBold(true)))
+            append(Glyphs.getGlyphComponent("_fonts/icon/flag.png"))
+            append(Component.literal(" (Avg. per game: "))
+            append(Component.literal("${Galapagos.decimalFormat.format(totalObstacles.toDouble() / Galapagos.save.parkourWarriorSurvivorHistory.size.toDouble())} ").withStyle(Style.EMPTY.withBold(true)))
+            append(Glyphs.getGlyphComponent("_fonts/icon/flag.png"))
+            append(Component.literal(")"))
         }))
 
 
