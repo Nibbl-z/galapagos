@@ -121,25 +121,14 @@ object GameStateHandler : Feature {
             var playersEliminated: Int = 0
 
             override fun projectedXP(): Int {
-                /* todo: none of this is right, the wiki is out of date, i dont knowwwwww
+                val leapReachedXP = XPInfo.XPSource.PW_SURVIVAL.xpData.customStatisticTables["leap_reached"]!!.getHighest(leapPlacements.size)
+                val leapChampionXP = XPInfo.XPSource.PW_SURVIVAL.xpData.customStatisticTables["leap_champions"]!!.getLowest(leapChampions)
 
-                what ive gotten from testing is that for leap champions its actually
-                1: 30
-                2: 50
-                3: 60
-                4: 70
-                5: 80
-                6: 90
-                7: 100
-                 */
-
-
-                val leapReachedXP = XPInfo.XPSource.PW_SURVIVAL.xpData.customStatisticTables["leap_reached"]!!.getHighest(leapPlacements.size + 2)
-
-                return leapReachedXP + leapChampions() * 20
+                return leapReachedXP + leapChampionXP
             }
 
-            fun leapChampions() = leapPlacements.count { it == 1 } - if (leapPlacements.getOrNull(7) == 1) 1 else 0
+            val leapChampions
+                get() = leapPlacements.count { it == 1 } - if (leapPlacements.getOrNull(7) == 1) 1 else 0
         }
 
         @Serializable

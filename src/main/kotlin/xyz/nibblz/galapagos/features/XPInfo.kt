@@ -277,20 +277,29 @@ object XPInfo : ConfigurableFeature {
             ParkourWarriorSurvivor,
             xpData = XPData(
                 basicStatisticTable = hashMapOf(
-                    "pw_survival_leap_champions" to 20,
                     "pw_survival_final_duel_wins" to 350
                 ),
                 customStatisticTables = hashMapOf(
                     "leap_reached" to hashMapOf(
-                        1 to 0,
-                        2 to 25,
-                        3 to 50,
-                        4 to 75,
-                        5 to 100,
-                        6 to 125,
-                        7 to 175,
-                        8 to 275,
-                        9 to 350
+                        0 to 25,
+                        1 to 50,
+                        2 to 75,
+                        3 to 100,
+                        4 to 125,
+                        5 to 175,
+                        6 to 275,
+                        7 to 275,
+                        8 to 350
+                    ),
+                    "leap_champions" to hashMapOf(
+                        0 to 0,
+                        1 to 30,
+                        2 to 50,
+                        3 to 60,
+                        4 to 70,
+                        5 to 80,
+                        6 to 90,
+                        7 to 100
                     )
                 )
             )
@@ -739,7 +748,6 @@ object XPInfo : ConfigurableFeature {
             if (!onIsland()) return@element
             if (GameStateHandler.currentState == null) return@element
             if (GameStateHandler.currentState is GameStateHandler.GameState.Plobby) return@element
-            if (GameStateHandler.currentState is GameStateHandler.GameState.ParkourWarriorSurvivor) return@element // temporary hardcoding bc the xp tracking here is broken and ill fix this stuff later
             val font = FontDescription.Resource(Identifier.fromNamespaceAndPath("mcc", "hud"))
 
             graphics.text(
